@@ -34,69 +34,71 @@ export type Theme = {
   palette: Palette;
 };
 
+// 결이 브랜드 색: 따뜻한 크림·숯색 바탕에 테라코타(구운 흙빛) 강조색. 나뭇결처럼 편안하고 따뜻한 느낌을 냅니다.
+// 테마 id 는 기기에 저장된 설정과 맞아야 하므로 이름(label)만 바꾸고 id 는 그대로 둡니다.
 export const THEMES: Theme[] = [
   {
     id: 'white',
-    label: '화이트',
-    description: '밝고 깔끔한 기본 화면',
+    label: '크림',
+    description: '따뜻하고 밝은 크림색 화면',
     dark: false,
     palette: {
-      bg: '250 250 250',
+      bg: '250 247 242',
       card: '255 255 255',
-      field: '240 240 240',
-      line: '214 214 214',
-      fg: '23 23 23',
-      muted: '95 95 95',
-      // 흐린 글자도 흰 배경에서 읽을 수 있는 진하기 (대비 약 4.4:1)
-      subtle: '118 118 118',
-      brand50: '255 241 243',
-      brand100: '255 224 229',
-      brand300: '255 154 169',
-      brand500: '244 63 94',
-      brand600: '225 29 72',
-      brand700: '190 18 60',
+      field: '242 237 229',
+      line: '221 213 202',
+      fg: '38 32 28',
+      muted: '102 92 84',
+      // 흐린 글자도 크림 배경에서 읽을 수 있는 진하기 (대비 약 4.5:1)
+      subtle: '122 112 103',
+      brand50: '253 242 236',
+      brand100: '250 224 212',
+      brand300: '232 160 132',
+      brand500: '194 85 47',
+      brand600: '170 72 38',
+      brand700: '140 58 30',
     },
   },
   {
     id: 'dark',
     label: '다크',
-    description: '눈이 편한 어두운 화면',
+    description: '눈이 편한 따뜻한 숯색 화면',
     dark: true,
     palette: {
-      bg: '17 17 19',
-      card: '30 30 34',
-      field: '44 44 50',
-      line: '62 62 70',
-      fg: '245 245 245',
-      muted: '184 184 192',
-      subtle: '128 128 138',
-      brand50: '58 24 33',
-      brand100: '78 30 43',
-      brand300: '150 60 80',
-      brand500: '244 63 94',
-      brand600: '251 113 133',
-      brand700: '253 164 175',
+      bg: '22 19 16',
+      card: '33 29 25',
+      field: '47 42 37',
+      line: '69 62 55',
+      fg: '246 241 234',
+      muted: '192 182 170',
+      subtle: '140 130 119',
+      brand50: '56 32 24',
+      brand100: '78 42 30',
+      brand300: '150 82 58',
+      brand500: '205 98 64',
+      brand600: '238 146 117',
+      brand700: '245 184 162',
     },
   },
   {
     id: 'blackpink',
-    label: '블랙 & 핑크',
-    description: '검정 바탕에 선명한 핑크',
+    label: '블랙 & 코랄',
+    description: '검정 바탕에 선명한 코랄',
     dark: true,
     palette: {
       bg: '0 0 0',
-      card: '20 18 20',
-      field: '36 28 33',
-      line: '70 42 56',
+      card: '20 18 17',
+      field: '34 30 28',
+      line: '64 56 50',
       fg: '255 255 255',
-      muted: '205 190 198',
-      subtle: '140 124 132',
-      brand50: '56 10 34',
-      brand100: '82 14 50',
-      brand300: '170 40 105',
-      brand500: '255 46 147',
-      brand600: '255 110 180',
-      brand700: '255 165 208',
+      muted: '206 196 186',
+      subtle: '140 130 120',
+      brand50: '58 24 14',
+      brand100: '84 34 20',
+      brand300: '170 80 52',
+      brand500: '220 98 62',
+      brand600: '255 150 120',
+      brand700: '255 190 168',
     },
   },
 ];
@@ -108,7 +110,7 @@ export function getTheme(id: ThemeId): Theme {
   return THEMES.find((theme) => theme.id === id) ?? THEMES[0];
 }
 
-/** "244 63 94" → "#f43f5e" (아이콘·로딩 표시처럼 클래스로 색을 줄 수 없는 곳에 사용) */
+/** "194 85 47" → "#c2552f" (아이콘·로딩 표시처럼 클래스로 색을 줄 수 없는 곳에 사용) */
 export function hex(rgb: string): string {
   return `#${rgb
     .split(' ')

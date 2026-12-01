@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "모먼트",
+    "name": "결이",
     "slug": "dating-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "moment",
+    "scheme": "gyeori",
     "userInterfaceStyle": "automatic",
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#111113",
+        "backgroundColor": "#161310",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false
@@ -24,7 +24,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#111113",
+          "backgroundColor": "#161310",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 220
         }
