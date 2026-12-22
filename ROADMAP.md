@@ -134,8 +134,15 @@
   - 애니메이션: 로고 선이 그려짐 → 하트 두근 → GYEORI 글자 → 표지가 서서히 사라짐. 준비가 늦으면 하트가 계속 두근거림
   - 최소 1.5초, 최대 5초. "동작 줄이기" 설정 사용자는 페이드만
   - 표지 뒤에서 **채팅 탭(대화 목록·받은 시그널·상대 사진)과 내 프로필 탭(내 사진·신뢰 점수·하트)을 미리 받아 둠** → 탭을 처음 눌러도 사진이 바로 보임. 웹은 두 탭의 화면 코드도 미리 받음. 미리 받기가 4초를 넘기면 기다리지 않고 표지를 걷음 (`src/features/splash/warm-tabs.tsx`)
-  - 알려진 한계: 앱을 켠 지 30초 넘어 탭을 누르면 목록을 새로 받아 오는데, 웹은 이때 사진 주소가 바뀌어 사진을 다시 받음 (설치형 앱은 같은 사진으로 알아봄)
+  - 사진 주소(1시간짜리)는 만료 20분 전까지 재사용해서, 목록을 새로 받아도 웹이 같은 사진을 다시 받지 않음 (로그아웃·계정 전환 때 비움)
   - 웹은 HTML 에 미리 그려 앱 코드를 받기 전부터 보임 (저장된 테마 색을 먼저 읽음), 휴대폰 앱은 기본 시작 화면에서 이어짐
+
+### 추가 · 점검과 개선 (2026-12-22) ✅
+- 채팅방: 최근 100개만 보이던 문제 수정. 위로 올리면 예전 메시지를 50개씩 더 불러옴 (30초 자동 새로고침에도 유지)
+- 글자 메시지 보내는 속도 제한: 30초에 30개 (서버 트리거, 넘으면 "너무 빨리 보내고 있어요" 안내)
+- 웹에서 목록을 새로 받을 때 같은 사진을 다시 내려받던 문제 수정 (사진 주소 재사용)
+- Security Advisor `spatial_ref_sys` 경고: 앱 사용자의 쓰기 차단 (RLS 는 시스템 소유라 켤 수 없어 경고는 남지만 안전)
+- (`supabase_spatial_ref_sys_fix.sql`, `supabase_message_rate_limit.sql`)
 
 ### 추가 · 채팅 사진 보내기 ✅
 - 입력창 오른쪽 **+ 버튼** → 보관함에서 사진 선택 → 미리보기("이 사진을 보낼까요?") → 보내기. 상대에게는 사진 말풍선으로 보이고, 누르면 화면 가득 크게 봄
@@ -170,6 +177,8 @@
 | 13 | `supabase_regions.sql` | 동네 선택 + 현재 위치 인증 (실행 후 관리자 > 설정 > "동네 데이터 불러오기" 필수) |
 | 14 | `supabase_mbti.sql` | MBTI (앱 실행에 필수) |
 | 15 | `supabase_chat_images.sql` | 채팅 사진 보내기 (실행 후 `send-chat-image`·`delete-account` 함수 배포) |
+| 16 | `supabase_spatial_ref_sys_fix.sql` | Security Advisor 의 spatial_ref_sys 경고 대응 (앱 사용자의 좌표계 표 쓰기 차단) |
+| 17 | `supabase_message_rate_limit.sql` | 글자 메시지 도배 방지 (30초에 30개) |
 | 개발용 | `supabase_seed_test_users.sql`, `supabase_seed_reset.sql` | 가짜 프로필 생성 · 초기화 (실서비스에서 실행 금지) |
 
 Edge Function: `moderate-photo`, `update-profile-embedding`, `admin-review-selfie`, `delete-account`, `send-chat-image` 를 배포해야 합니다.

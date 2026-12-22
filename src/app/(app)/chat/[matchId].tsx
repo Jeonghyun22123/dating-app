@@ -23,6 +23,7 @@ import {
   ChatImageError,
   formatClock,
   formatDateLine,
+  isTooManyMessages,
   loadOlderMessages,
   markRead,
   MESSAGE_MAX,
@@ -338,9 +339,13 @@ export default function ChatScreen() {
     try {
       await sendMessage(matchId, myId, content);
       track(AnalyticsEvent.MessageSent);
-    } catch {
+    } catch (e) {
       setDraft(content);
-      setError('메시지를 보내지 못했어요.');
+      setError(
+        isTooManyMessages(e)
+          ? '메시지를 너무 빨리 보내고 있어요. 잠시 후 다시 보내 주세요.'
+          : '메시지를 보내지 못했어요.',
+      );
     } finally {
       setSending(false);
     }

@@ -124,6 +124,10 @@ function addToCache(message: Message) {
   );
 }
 
+/** 서버의 보내는 속도 제한(30초에 30개)에 걸렸는지 (supabase_message_rate_limit.sql) */
+export const isTooManyMessages = (error: unknown) =>
+  (error as { message?: string } | null)?.message === 'too_many_messages';
+
 export async function sendMessage(matchId: string, senderId: string, content: string): Promise<void> {
   const { data, error } = await supabase
     .from('messages')
