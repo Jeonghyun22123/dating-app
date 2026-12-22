@@ -10,6 +10,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { noSelect } from '@/theme/no-select';
+
 export type DeckAction = 'like' | 'pass';
 
 type Props = {
@@ -115,7 +117,8 @@ export function DeckCard({ x, frontX, disabled, onDecide, children }: Props) {
         pointerEvents={isTop ? 'auto' : 'none'}
         aria-hidden={!isTop}
         style={[
-          { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: isTop ? 2 : 1, userSelect: 'none' },
+          noSelect,
+          { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: isTop ? 2 : 1 },
           cardStyle,
         ]}>
         {children(decide)}

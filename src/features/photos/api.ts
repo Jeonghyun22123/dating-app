@@ -63,17 +63,44 @@ export function photoSource(url: string) {
   return { uri: url, cacheKey: url.split('?')[0] };
 }
 
+const SIGNED_URL_SECONDS = 60 * 60;
+/** 남은 시간이 이보다 짧으면 새 주소를 받습니다 (화면에 오래 떠 있어도 만료되지 않도록). */
+const SIGNED_URL_MIN_LEFT_MS = 20 * 60 * 1000;
+const signedUrlCache = new Map<string, { url: string; expiresAt: number }>();
+
+/** 로그아웃·계정 전환 때 비웁니다. 다른 계정이 볼 권한 없는 사진 주소를 재사용하지 않도록. */
+export function clearSignedUrlCache() {
+  signedUrlCache.clear();
+}
+
 /**
  * 비공개 버킷의 사진 경로들을 1시간짜리 Signed URL 로 바꿉니다.
  * 파일이 없거나 볼 권한이 없는 경로는 결과에서 빠집니다.
+ *
+ * 한 번 받은 주소는 만료가 가까워질 때까지 다시 씁니다.
+ * 웹은 주소 전체로 사진을 저장해 두기 때문에, 목록을 새로 받을 때마다 주소가 바뀌면 같은 사진을 또 내려받습니다.
  */
 export async function signPhotoPaths(paths: string[]): Promise<Map<string, string>> {
   const unique = [...new Set(paths.filter(Boolean))];
-  if (unique.length === 0) return new Map();
-  const { data } = await supabase.storage.from(PROFILE_BUCKET).createSignedUrls(unique, 60 * 60);
   const result = new Map<string, string>();
+  if (unique.length === 0) return result;
+
+  const now = Date.now();
+  const missing: string[] = [];
+  for (const path of unique) {
+    const cached = signedUrlCache.get(path);
+    if (cached && cached.expiresAt - now > SIGNED_URL_MIN_LEFT_MS) result.set(path, cached.url);
+    else missing.push(path);
+  }
+  if (missing.length === 0) return result;
+
+  const { data } = await supabase.storage.from(PROFILE_BUCKET).createSignedUrls(missing, SIGNED_URL_SECONDS);
+  const expiresAt = now + SIGNED_URL_SECONDS * 1000;
   for (const item of data ?? []) {
-    if (item.path && item.signedUrl && !item.error) result.set(item.path, item.signedUrl);
+    if (item.path && item.signedUrl && !item.error) {
+      result.set(item.path, item.signedUrl);
+      signedUrlCache.set(item.path, { url: item.signedUrl, expiresAt });
+    }
   }
   return result;
 }

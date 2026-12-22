@@ -23,8 +23,10 @@ import {
   ChatImageError,
   formatClock,
   formatDateLine,
+  loadOlderMessages,
   markRead,
   MESSAGE_MAX,
+  MESSAGE_PAGE,
   pickChatPhoto,
   sendChatImage,
   sendMessage,
@@ -270,6 +272,10 @@ export default function ChatScreen() {
   const [sendingPhoto, setSendingPhoto] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [safetyOpen, setSafetyOpen] = useState(false);
+  // 예전 메시지 더 불러오기: 처음 받은 메시지가 한 페이지를 꽉 채웠을 때만 더 있을 수 있습니다.
+  const [noOlder, setNoOlder] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const canLoadOlder = !noOlder && (messages.data?.length ?? 0) >= MESSAGE_PAGE;
 
   useChatRealtime(matchId, myId);
   useDragToDismissKeyboard(listRef, !messages.isPending);
@@ -281,6 +287,19 @@ export default function ChatScreen() {
   }, [matchId, myId]);
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/matches'));
+
+  async function handleLoadOlder() {
+    if (!canLoadOlder || loadingOlder) return;
+    setLoadingOlder(true);
+    try {
+      const more = await loadOlderMessages(matchId);
+      if (!more) setNoOlder(true);
+    } catch {
+      // 네트워크 오류: 다음에 다시 위로 올리면 또 시도합니다.
+    } finally {
+      setLoadingOlder(false);
+    }
+  }
 
   async function handleAttach() {
     setError(null);
@@ -412,6 +431,16 @@ export default function ChatScreen() {
             renderItem={({ item }) => <Bubble row={item} other={other} onOpenProfile={openProfile} />}
             contentContainerClassName="px-4 py-3"
             keyboardShouldPersistTaps="handled"
+            // 뒤집힌 목록이라 "끝"은 화면 위쪽(가장 오래된 메시지)입니다. 거기 가까워지면 예전 메시지를 더 받습니다.
+            onEndReached={handleLoadOlder}
+            onEndReachedThreshold={0.3}
+            ListFooterComponent={
+              loadingOlder ? (
+                <View testID="loading-older" className="items-center py-3">
+                  <ActivityIndicator color={colors.brand} />
+                </View>
+              ) : undefined
+            }
             // 대화 목록을 끌면 키보드가 내려갑니다. 앱(iOS)은 카카오톡처럼 손가락을 따라 내려가고, 웹은 위의 useDragToDismissKeyboard.
             keyboardDismissMode={
               Platform.OS === 'web' ? 'none' : Platform.OS === 'ios' ? 'interactive' : 'on-drag'

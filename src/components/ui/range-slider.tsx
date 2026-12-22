@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import { type LayoutChangeEvent, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
+import { noSelect } from '@/theme/no-select';
+
 const THUMB = 28;
 
 type Props = {
@@ -93,7 +95,7 @@ export function RangeSlider({ min, max, step = 1, values, onChange, labels, form
               }
               hitSlop={10}
               className="absolute items-center justify-center rounded-full border-2 border-brand-500 bg-card"
-              style={{ left: toX(value), width: THUMB, height: THUMB, userSelect: 'none', cursor: 'pointer' }}>
+              style={[noSelect, { left: toX(value), width: THUMB, height: THUMB, cursor: 'pointer' }]}>
               <View className="h-2 w-2 rounded-full bg-brand-500" />
             </View>
           </GestureDetector>

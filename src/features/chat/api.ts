@@ -52,16 +52,59 @@ export function useMatches(enabled = true) {
   return useQuery({ queryKey: matchesKey, queryFn: fetchMatches, enabled });
 }
 
-/** 최신 메시지가 앞에 오도록(내림차순) 가져옵니다. 화면은 뒤집힌 목록으로 그립니다. */
+/** 채팅방을 열 때 받는 최근 메시지 수 */
+export const MESSAGE_PAGE = 100;
+/** 위로 올려 예전 메시지를 더 볼 때 한 번에 받는 수 */
+const OLDER_PAGE = 50;
+
+const byNewest = (a: Message, b: Message) => Date.parse(b.created_at) - Date.parse(a.created_at);
+
+/**
+ * 최신 메시지가 앞에 오도록(내림차순) 가져옵니다. 화면은 뒤집힌 목록으로 그립니다.
+ * 위로 올려 이미 불러 둔 예전 메시지는 새로고침해도 지우지 않고 뒤에 이어 붙입니다.
+ */
 export async function fetchMessages(matchId: string): Promise<Message[]> {
   const { data, error } = await supabase
     .from('messages')
     .select(MESSAGE_COLUMNS)
     .eq('match_id', matchId)
     .order('created_at', { ascending: false })
-    .limit(100);
+    .limit(MESSAGE_PAGE);
   if (error) throw error;
-  return (data ?? []) as Message[];
+  const latest = (data ?? []) as Message[];
+  if (latest.length < MESSAGE_PAGE) return latest;
+
+  const cached = queryClient.getQueryData<Message[]>(messagesKey(matchId)) ?? [];
+  const seen = new Set(latest.map((item) => item.id));
+  const oldestFetched = Date.parse(latest[latest.length - 1].created_at);
+  const older = cached.filter((item) => !seen.has(item.id) && Date.parse(item.created_at) <= oldestFetched);
+  return older.length ? [...latest, ...older] : latest;
+}
+
+/**
+ * 지금 보이는 가장 오래된 메시지보다 예전 메시지를 더 불러와 목록 뒤에 붙입니다.
+ * 더 불러올 메시지가 남아 있으면 true 를 돌려줍니다.
+ */
+export async function loadOlderMessages(matchId: string): Promise<boolean> {
+  const current = queryClient.getQueryData<Message[]>(messagesKey(matchId)) ?? [];
+  const oldest = current[current.length - 1];
+  if (!oldest) return false;
+  // 같은 시각에 보낸 메시지를 놓치지 않도록 "같거나 이전"으로 받고, 이미 있는 것은 뺍니다.
+  const { data, error } = await supabase
+    .from('messages')
+    .select(MESSAGE_COLUMNS)
+    .eq('match_id', matchId)
+    .lte('created_at', oldest.created_at)
+    .order('created_at', { ascending: false })
+    .limit(OLDER_PAGE);
+  if (error) throw error;
+  const fetched = (data ?? []) as Message[];
+  queryClient.setQueryData<Message[]>(messagesKey(matchId), (list = []) => {
+    const seen = new Set(list.map((item) => item.id));
+    const added = fetched.filter((item) => !seen.has(item.id));
+    return added.length ? [...list, ...added].sort(byNewest) : list;
+  });
+  return fetched.length === OLDER_PAGE;
 }
 
 export function useMessages(matchId: string) {
