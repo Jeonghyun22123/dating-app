@@ -81,5 +81,5 @@ export function LoadingScreen() {
 }
 
 export function ErrorText({ children }: { children: ReactNode }) {
-  return children ? <Text className="text-sm text-red-600">{children}</Text> : null;
+  return children ? <Text className="text-sm text-danger">{children}</Text> : null;
 }

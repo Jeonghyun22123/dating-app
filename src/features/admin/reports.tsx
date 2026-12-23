@@ -60,7 +60,7 @@ function Snapshot({ report }: { report: AdminReport }) {
         const fromReported = message.sender_id === report.reported_user_id;
         return (
           <View key={message.id} className="gap-0.5">
-            <Text className={`text-xs font-semibold ${fromReported ? 'text-red-600' : 'text-muted'}`}>
+            <Text className={`text-xs font-semibold ${fromReported ? 'text-danger' : 'text-muted'}`}>
               {fromReported
                 ? `${report.reported_nickname} (피신고자)`
                 : `${report.reporter_nickname ?? '탈퇴한 사용자'} (신고자)`}
@@ -123,7 +123,7 @@ function ReportCard({ report }: { report: AdminReport }) {
         onChangeText={setNote}
         maxLength={500}
       />
-      {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
+      {error ? <Text className="text-sm text-danger">{error}</Text> : null}
 
       <View className="flex-row flex-wrap justify-end gap-2">
         <ActionButton

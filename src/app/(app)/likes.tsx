@@ -49,7 +49,7 @@ function LikeRow({ like }: { like: ReceivedLike }) {
           </Text>
         </View>
       </View>
-      {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
+      {error ? <Text className="text-sm text-danger">{error}</Text> : null}
       <View className="flex-row gap-2">
         <View className="flex-1">
           <Button

@@ -18,7 +18,7 @@ export default function PreferencesRoute() {
       subtitle="어떤 사람을 추천받고 싶은지 정해주세요."
       saveLabel="저장"
       onSaved={close}
-      onCancel={close}
+      onBack={close}
     />
   );
 }

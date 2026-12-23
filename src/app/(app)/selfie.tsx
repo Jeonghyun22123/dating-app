@@ -9,10 +9,6 @@ export default function SelfieRetryScreen() {
   const router = useRouter();
   const userId = useAuthStore((s) => s.session?.user.id);
   if (!userId) return <LoadingScreen />;
-  return (
-    <SelfieStep
-      userId={userId}
-      onDone={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}
-    />
-  );
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
+  return <SelfieStep userId={userId} onDone={close} onBack={close} />;
 }

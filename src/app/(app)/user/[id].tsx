@@ -62,7 +62,9 @@ export default function MemberProfileScreen() {
           className="-ml-1">
           <Ionicons name="chevron-back" size={28} color={colors.fg} />
         </Pressable>
-        <Text className="text-lg font-semibold text-fg">{profile.nickname}님의 프로필</Text>
+        <Text numberOfLines={1} className="min-w-0 shrink px-3 text-lg font-semibold text-fg">
+          {profile.nickname}님의 프로필
+        </Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="신고 또는 차단"

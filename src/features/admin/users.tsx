@@ -51,7 +51,7 @@ function UserCard({ user }: { user: AdminUser }) {
         {user.neighborhood_name ?? '동네 미설정'} · 가입 {formatDateTime(user.created_at)} · 최근 활동{' '}
         {formatDateTime(user.last_active_at)}
       </Text>
-      {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
+      {error ? <Text className="text-sm text-danger">{error}</Text> : null}
       {user.premium_until && user.premium_until !== 'infinity' ? (
         <Text className="text-xs text-subtle">프리미엄 만료 {formatDateTime(user.premium_until)}</Text>
       ) : null}

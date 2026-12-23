@@ -71,10 +71,8 @@ function EconomySection({ saved }: { saved: Economy }) {
           </View>
         </View>
       ))}
-      {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
-      {done ? (
-        <Text className="text-sm text-emerald-600">저장했어요. 회원들의 앱에 바로 적용돼요.</Text>
-      ) : null}
+      {error ? <Text className="text-sm text-danger">{error}</Text> : null}
+      {done ? <Text className="text-sm text-success">저장했어요. 회원들의 앱에 바로 적용돼요.</Text> : null}
       <View className="flex-row justify-end">
         <ActionButton
           title="가격·횟수 저장"
@@ -110,14 +108,14 @@ function EmbeddingSection() {
         프로필을 고친 회원은 자동으로 분석돼요. 키를 등록하기 전에 가입한 회원은 아래 버튼으로 한 번에 채울 수
         있어요.
       </Text>
-      {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
+      {error ? <Text className="text-sm text-danger">{error}</Text> : null}
       {result ? (
         'skipped' in result ? (
-          <Text className="text-sm text-red-600">
+          <Text className="text-sm text-danger">
             {BACKFILL_REASON[result.reason] ?? '분석하지 못했어요.'}
           </Text>
         ) : (
-          <Text className="text-sm text-emerald-600">
+          <Text className="text-sm text-success">
             {result.processed}명을 분석했어요.{' '}
             {result.remaining > 0
               ? `아직 ${result.remaining}명 남았어요. 한 번 더 눌러 주세요.`
@@ -155,7 +153,7 @@ function RegionSection() {
         동네 선택 목록과 현재 위치 인증에 쓰는 전국 읍·면·동 경계예요. 처음 한 번, 그리고 행정구역이 바뀐 새
         데이터로 앱을 업데이트했을 때 불러오면 됩니다.
       </Text>
-      <Text className={`text-sm font-semibold ${empty || count.isError ? 'text-red-600' : 'text-fg'}`}>
+      <Text className={`text-sm font-semibold ${empty || count.isError ? 'text-danger' : 'text-fg'}`}>
         {count.isError
           ? '확인하지 못했어요. supabase_regions.sql 을 먼저 실행해 주세요.'
           : regionCount === null
@@ -169,8 +167,8 @@ function RegionSection() {
           {progress.done.toLocaleString('ko-KR')} / {progress.total.toLocaleString('ko-KR')} 불러오는 중…
         </Text>
       ) : null}
-      {finished ? <Text className="text-sm text-emerald-600">동네 데이터를 모두 불러왔어요.</Text> : null}
-      {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
+      {finished ? <Text className="text-sm text-success">동네 데이터를 모두 불러왔어요.</Text> : null}
+      {error ? <Text className="text-sm text-danger">{error}</Text> : null}
       <View className="flex-row justify-end">
         <ActionButton
           title={empty ? '동네 데이터 불러오기' : '동네 데이터 다시 불러오기'}

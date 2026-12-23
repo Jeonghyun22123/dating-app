@@ -96,7 +96,7 @@ export default function MyProfileScreen() {
           <Ionicons
             name={profile.photo_review_status === 'rejected' ? 'alert-circle' : 'time-outline'}
             size={22}
-            color={profile.photo_review_status === 'rejected' ? '#dc2626' : colors.brand}
+            color={profile.photo_review_status === 'rejected' ? colors.danger : colors.brand}
           />
           <Text className="flex-1 text-sm leading-5 text-fg">
             {profile.photo_review_status === 'rejected'

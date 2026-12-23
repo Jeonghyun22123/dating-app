@@ -13,11 +13,12 @@ type Props = {
   subtitle: string;
   saveLabel: string;
   onSaved?: () => void;
-  onCancel?: () => void;
+  /** 있으면 왼쪽 위에 뒤로 가기 버튼을 보여줍니다 */
+  onBack?: () => void;
 };
 
 /** 만남 조건을 고쳐 저장하는 화면 (설정에서 열거나, 조건이 없는 기존 가입자에게 먼저 보여줍니다). */
-export function PreferencesScreen({ profile, title, subtitle, saveLabel, onSaved, onCancel }: Props) {
+export function PreferencesScreen({ profile, title, subtitle, saveLabel, onSaved, onBack }: Props) {
   const [prefs, setPrefs] = useState(() => preferencesFromProfile(profile));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,11 +42,11 @@ export function PreferencesScreen({ profile, title, subtitle, saveLabel, onSaved
     <Screen
       title={title}
       subtitle={subtitle}
+      onBack={onBack}
       footer={
         <>
           <ErrorText>{error}</ErrorText>
           <Button title={saveLabel} onPress={handleSave} loading={saving} />
-          {onCancel ? <Button title="취소" variant="ghost" onPress={onCancel} disabled={saving} /> : null}
         </>
       }>
       <PreferencesForm value={prefs} onChange={setPrefs} />

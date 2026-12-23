@@ -54,7 +54,9 @@ export function TrustCard({ userId }: { userId: string }) {
         <View className="gap-1">
           <Text className="text-sm font-semibold text-muted">신뢰 점수</Text>
           <View className="flex-row items-baseline gap-1">
-            <Text accessibilityLabel={`신뢰 점수 ${data.score.toFixed(1)}점`} className="text-4xl font-bold text-fg">
+            <Text
+              accessibilityLabel={`신뢰 점수 ${data.score.toFixed(1)}점`}
+              className="text-4xl font-bold text-fg">
               {data.score.toFixed(1)}
             </Text>
             <Text className="text-base text-subtle">/ {data.max_score.toFixed(1)}</Text>
@@ -88,15 +90,16 @@ export function TrustCard({ userId }: { userId: string }) {
         ))}
         {data.penalty > 0 ? (
           <View className="flex-row items-start gap-3">
-            <Ionicons name="alert-circle" size={22} color="#dc2626" />
+            <Ionicons name="alert-circle" size={22} color={colors.danger} />
             <Text className="flex-1 text-base text-fg">운영 정책 위반으로 조치된 신고</Text>
-            <Text className="text-base font-semibold text-red-600">-{data.penalty.toFixed(1)}</Text>
+            <Text className="text-base font-semibold text-danger">-{data.penalty.toFixed(1)}</Text>
           </View>
         ) : null}
       </View>
 
       <Text className="text-sm leading-5 text-subtle">
-        3.0점 이상이면 "신뢰 높음", 2.0점 이상이면 "본인 인증" 배지가 프로필에 표시돼요. 점수 숫자는 나에게만 보여요.
+        3.0점 이상이면 "신뢰 높음", 2.0점 이상이면 "본인 인증" 배지가 프로필에 표시돼요. 점수 숫자는 나에게만
+        보여요.
       </Text>
     </View>
   );

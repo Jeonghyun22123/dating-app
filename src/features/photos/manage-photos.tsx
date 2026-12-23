@@ -214,7 +214,7 @@ export function ManagePhotos({ userId, onClose }: { userId: string; onClose: () 
 
       {rejected ? (
         <View className="gap-2 rounded-2xl border border-red-300 bg-card p-4">
-          <Text className="text-base font-semibold text-red-600">사진 변경 요청이 반려됐어요</Text>
+          <Text className="text-base font-semibold text-danger">사진 변경 요청이 반려됐어요</Text>
           <Text className="text-sm leading-5 text-fg">
             사유: {profile?.photo_review_note || '검토 기준에 맞지 않아요.'}
           </Text>
@@ -299,7 +299,7 @@ export function ManagePhotos({ userId, onClose }: { userId: string; onClose: () 
           주세요.
         </Text>
       ) : null}
-      {notice ? <Text className="text-sm text-emerald-600">{notice}</Text> : null}
+      {notice ? <Text className="text-sm text-success">{notice}</Text> : null}
 
       <Modal
         visible={confirming}

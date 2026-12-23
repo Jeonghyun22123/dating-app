@@ -95,7 +95,7 @@ export function ProfileView({
         </Pressable>
         <View className="flex-1 gap-1.5">
           <View className="flex-row flex-wrap items-center gap-2">
-            <Text className="text-2xl font-bold text-fg">
+            <Text className="min-w-0 shrink text-2xl font-bold text-fg">
               {nickname}({age})
             </Text>
             <Badge badge={badge} />

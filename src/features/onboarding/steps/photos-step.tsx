@@ -129,7 +129,7 @@ export function PhotosStep({
         ) : null}
       </View>
       {uploading ? <Text className="text-sm text-muted">사진을 올리고 검수하는 중이에요…</Text> : null}
-      {notice ? <Text className="text-sm text-emerald-600">{notice}</Text> : null}
+      {notice ? <Text className="text-sm text-success">{notice}</Text> : null}
     </Screen>
   );
 }

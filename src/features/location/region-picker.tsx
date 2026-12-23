@@ -134,7 +134,7 @@ export function RegionPicker({ visible, onClose, onSelect }: Props) {
               )}
               <Text className="text-base font-semibold text-brand-600">현재 위치로 찾기</Text>
             </Pressable>
-            {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
+            {error ? <Text className="text-sm text-danger">{error}</Text> : null}
 
             <View className="flex-row items-center gap-2">
               {!term && sido ? (

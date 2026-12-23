@@ -13,7 +13,6 @@ import {
   TRANSACTION_LABEL,
   useWallet,
 } from '@/features/wallet/api';
-import { formatTime } from '@/features/chat/api';
 import { useAuthStore } from '@/stores/auth-store';
 import { useThemeColors } from '@/theme/theme-view';
 import { AnalyticsEvent, track } from '@/lib/analytics';
@@ -133,11 +132,9 @@ export default function WalletScreen() {
                 className="flex-row items-center justify-between border-b border-line px-4 py-3 last:border-b-0">
                 <View>
                   <Text className="text-base text-fg">{TRANSACTION_LABEL[t.type] ?? t.type}</Text>
-                  <Text className="text-xs text-subtle">
-                    {formatDate(t.created_at)} {formatTime(t.created_at)}
-                  </Text>
+                  <Text className="text-xs text-subtle">{formatDate(t.created_at)}</Text>
                 </View>
-                <Text className={`text-base font-semibold ${t.amount > 0 ? 'text-emerald-600' : 'text-fg'}`}>
+                <Text className={`text-base font-semibold ${t.amount > 0 ? 'text-success' : 'text-fg'}`}>
                   {t.amount > 0 ? `+${t.amount}` : t.amount}
                 </Text>
               </View>

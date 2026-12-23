@@ -65,7 +65,7 @@ function ModeSwitch({ target }: { target: ReviewTarget }) {
           <Text className="text-xs font-semibold text-muted">AI 먼저</Text>
         </View>
       </View>
-      {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
+      {error ? <Text className="text-sm text-danger">{error}</Text> : null}
       {ai ? (
         <Text className="text-xs leading-4 text-muted">
           주의: AI는 노출·유해물·AI 생성 여부와 셀카에 얼굴이 한 명 보이는지만 확인해요. 셀카와 프로필 사진이
@@ -141,7 +141,7 @@ function SignupCard({ item }: { item: SelfieReviewItem }) {
       <Text className="text-xs leading-4 text-muted">
         셀카와 프로필 사진이 같은 사람인지 확인하세요. 승인·반려 즉시 셀카 파일은 영구 삭제됩니다.
       </Text>
-      {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
+      {error ? <Text className="text-sm text-danger">{error}</Text> : null}
       <View className="flex-row justify-end gap-2">
         <ActionButton title="반려" tone="danger" confirm onPress={() => decide(false)} />
         <ActionButton title="승인" tone="primary" onPress={() => decide(true)} />
@@ -241,7 +241,7 @@ function PhotoChangeCard({ item }: { item: PhotoChangeItem }) {
         </View>
       </View>
 
-      {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
+      {error ? <Text className="text-sm text-danger">{error}</Text> : null}
       <View className="flex-row justify-end gap-2">
         <ActionButton title="반려" tone="danger" confirm onPress={() => decide(false)} />
         <ActionButton title="승인" tone="primary" onPress={() => decide(true)} />

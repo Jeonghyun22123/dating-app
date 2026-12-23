@@ -43,7 +43,7 @@ export function SocialButtons() {
   }, []);
 
   if (!socialSupported || !providers || providers.length === 0) {
-    return error ? <Text className="text-sm text-red-600">{error}</Text> : null;
+    return error ? <Text className="text-sm text-danger">{error}</Text> : null;
   }
 
   async function start(provider: SocialProvider) {
@@ -94,7 +94,7 @@ export function SocialButtons() {
           </Pressable>
         );
       })}
-      {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
+      {error ? <Text className="text-sm text-danger">{error}</Text> : null}
     </View>
   );
 }

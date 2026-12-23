@@ -91,6 +91,7 @@ function ProfileCard({
   revealed,
   status,
 }: CardProps) {
+  const colors = useThemeColors();
   const [photoIndex, setPhotoIndex] = useState(0);
   const photos = profile.photoUrls;
   const index = Math.min(photoIndex, Math.max(photos.length - 1, 0));
@@ -268,7 +269,7 @@ function ProfileCard({
             ) : null}
 
             <View className="flex-row flex-wrap items-center gap-2">
-              <Text style={shadow} className="text-3xl font-bold text-white">
+              <Text style={shadow} className="min-w-0 shrink text-3xl font-bold text-white">
                 {profile.nickname}, {profile.age}
               </Text>
               {profile.mbti ? (
@@ -318,13 +319,13 @@ function ProfileCard({
             </View>
           </View>
 
-          <View className="mt-1 flex-row gap-3">
+          <View className="mt-1 flex-row gap-2">
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="다음에"
               disabled={disabled}
               onPress={onPass}
-              className={`h-14 flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-white/95 active:bg-white/80 ${disabled ? 'opacity-50' : ''}`}>
+              className={`h-14 flex-1 flex-row items-center justify-center gap-1.5 rounded-2xl bg-white/95 active:bg-white/80 ${disabled ? 'opacity-50' : ''}`}>
               <Ionicons name="close" size={20} color="#404040" />
               <Text className="text-base font-semibold text-neutral-800">다음에</Text>
             </Pressable>
@@ -336,8 +337,8 @@ function ProfileCard({
                 disabled={disabled}
                 onPress={onSignal}
                 className={`h-14 w-14 items-center justify-center rounded-2xl bg-white/95 active:bg-white/80 ${disabled ? 'opacity-50' : ''}`}>
-                <Ionicons name="paper-plane" size={22} color="#e11d48" />
-                <View className="absolute -right-1.5 -top-1.5 h-5 min-w-5 items-center justify-center rounded-full bg-neutral-900 px-1">
+                <Ionicons name="paper-plane" size={22} color={colors.brand} />
+                <View className="absolute -right-1.5 -top-1.5 h-5 min-w-5 items-center justify-center rounded-full border border-white bg-brand-500 px-1">
                   <Text className="text-xs font-bold text-white">{signalCredits}</Text>
                 </View>
               </Pressable>
@@ -347,9 +348,11 @@ function ProfileCard({
               accessibilityLabel="관심 있어요"
               disabled={disabled}
               onPress={onLike}
-              className={`h-14 flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-brand-500 active:bg-brand-600 ${disabled ? 'opacity-50' : ''}`}>
+              className={`h-14 flex-[1.5] flex-row items-center justify-center gap-1.5 rounded-2xl bg-brand-500 active:bg-brand-600 ${disabled ? 'opacity-50' : ''}`}>
               <Ionicons name="heart" size={20} color="#ffffff" />
-              <Text className="text-base font-semibold text-white">관심 있어요</Text>
+              <Text numberOfLines={1} className="text-base font-semibold text-white">
+                관심 있어요
+              </Text>
             </Pressable>
           </View>
         </View>

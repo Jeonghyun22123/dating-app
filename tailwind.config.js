@@ -19,6 +19,8 @@ module.exports = {
         fg: themed('fg'), // 본문 글자
         muted: themed('muted'), // 보조 글자
         subtle: themed('subtle'), // 흐린 글자
+        danger: themed('danger'), // 오류, 탈퇴
+        success: themed('success'), // 완료, 받음
         // 강조색 (테마에 따라 바뀜)
         brand: {
           50: themed('brand-50'),

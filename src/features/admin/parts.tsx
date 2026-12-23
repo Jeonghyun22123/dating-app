@@ -102,7 +102,7 @@ export function ActionButton({ title, onPress, tone = 'plain', confirm, disabled
   }[tone];
   const label = {
     primary: 'text-white',
-    danger: armed ? 'text-white' : 'text-red-600',
+    danger: armed ? 'text-white' : 'text-danger',
     plain: 'text-fg',
   }[tone];
 

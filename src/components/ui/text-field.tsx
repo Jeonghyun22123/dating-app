@@ -21,7 +21,7 @@ export function TextField({ label, error, hint, multiline, ...props }: Props) {
         {...props}
       />
       {error ? (
-        <Text className="text-sm text-red-600">{error}</Text>
+        <Text className="text-sm text-danger">{error}</Text>
       ) : hint ? (
         <Text className="text-sm text-muted">{hint}</Text>
       ) : null}

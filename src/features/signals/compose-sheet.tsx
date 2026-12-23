@@ -112,7 +112,7 @@ export function SignalComposeSheet({ visible, onClose, myId, target, credits, on
                       {message.length}/{SIGNAL_MESSAGE_MAX}
                     </Text>
                   </View>
-                  {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
+                  {error ? <Text className="text-sm text-danger">{error}</Text> : null}
                   <Button
                     title={payWithHearts ? `하트 ${cost}개로 시그널 보내기` : '시그널 보내기'}
                     onPress={handleSend}

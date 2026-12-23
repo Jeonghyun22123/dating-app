@@ -15,8 +15,9 @@ const GENDERS: { value: Gender; label: string }[] = [
   { value: 'male', label: '남성' },
 ];
 
+// min-w-0: 웹의 입력칸은 기본 폭이 넓어서, 없으면 월·일 칸이 화면 밖으로 밀려납니다.
 const dateInput =
-  'h-14 rounded-2xl border border-line bg-card px-4 text-center text-base text-fg focus:border-brand-500';
+  'min-w-0 h-14 rounded-2xl border border-line bg-card px-4 text-center text-base text-fg focus:border-brand-500';
 
 /**
  * 성별·생년월일 입력 (자기 신고).

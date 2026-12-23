@@ -3,7 +3,7 @@
  * 색은 "R G B" 숫자 세 개로 적습니다 (Tailwind 가 투명도를 붙일 수 있는 형식).
  * 화면 코드에서는 색 이름 대신 역할 이름을 씁니다:
  *   bg-bg 배경 · bg-card 카드/입력창 · bg-field 옅은 채움 · border-line 테두리
- *   text-fg 본문 · text-muted 보조 글자 · text-subtle 흐린 글자 · brand-* 강조색
+ *   text-fg 본문 · text-muted 보조 글자 · text-subtle 흐린 글자 · brand-* 강조색 · text-danger 오류 · text-success 완료
  * 테마를 추가하려면 아래 THEMES 에 항목을 하나 더 넣으면 됩니다.
  */
 export type ThemeId = 'white' | 'dark' | 'blackpink';
@@ -23,6 +23,10 @@ type Palette = {
   brand500: string;
   brand600: string;
   brand700: string;
+  /** 오류·탈퇴처럼 주의가 필요한 글자 */
+  danger: string;
+  /** 저장 완료, 하트 받음 같은 긍정 글자 */
+  success: string;
 };
 
 export type Theme = {
@@ -57,6 +61,8 @@ export const THEMES: Theme[] = [
       brand500: '194 85 47',
       brand600: '170 72 38',
       brand700: '140 58 30',
+      danger: '200 30 30',
+      success: '4 120 87',
     },
   },
   {
@@ -75,9 +81,12 @@ export const THEMES: Theme[] = [
       brand50: '56 32 24',
       brand100: '78 42 30',
       brand300: '150 82 58',
-      brand500: '205 98 64',
+      // 흰 글자가 또렷하게 보이는 진하기 (대비 4.5:1 이상)
+      brand500: '192 84 50',
       brand600: '238 146 117',
       brand700: '245 184 162',
+      danger: '248 113 113',
+      success: '52 211 153',
     },
   },
   {
@@ -96,9 +105,12 @@ export const THEMES: Theme[] = [
       brand50: '58 24 14',
       brand100: '84 34 20',
       brand300: '170 80 52',
-      brand500: '220 98 62',
+      // 흰 글자가 또렷하게 보이는 진하기 (대비 4.5:1 이상)
+      brand500: '203 74 36',
       brand600: '255 150 120',
       brand700: '255 190 168',
+      danger: '248 113 113',
+      success: '52 211 153',
     },
   },
 ];
@@ -135,5 +147,7 @@ export function themeVariables(theme: Theme): Record<string, string> {
     '--c-brand-500': p.brand500,
     '--c-brand-600': p.brand600,
     '--c-brand-700': p.brand700,
+    '--c-danger': p.danger,
+    '--c-success': p.success,
   };
 }

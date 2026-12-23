@@ -60,7 +60,7 @@ function SignalCard({ signal, myId }: { signal: ReceivedSignal; myId: string }) 
         <Text className="text-base leading-6 text-fg">{signal.message}</Text>
       </View>
 
-      {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
+      {error ? <Text className="text-sm text-danger">{error}</Text> : null}
       <View className="flex-row gap-2">
         <View className="flex-1">
           <Button

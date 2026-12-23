@@ -382,133 +382,136 @@ export default function ChatScreen() {
       className="flex-1 bg-bg"
       edges={Platform.OS === 'web' ? undefined : ['top', 'left', 'right']}>
       <Avoider style={{ flex: 1 }} {...(Platform.OS === 'web' ? { behavior: undefined } : {})}>
-        <View className="flex-row items-center border-b border-line bg-card px-3 py-3">
-          {/* 왼쪽: 뒤로 가기 + 다른 대화의 안 읽은 메시지 수 */}
-          <View className="flex-1 items-start">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={
-                otherUnread > 0 ? `뒤로, 다른 대화에 안 읽은 메시지 ${otherUnread}개` : '뒤로'
-              }
-              hitSlop={8}
-              onPress={goBack}
-              className="flex-row items-center gap-0.5">
-              <Ionicons name="chevron-back" size={26} color={colors.fg} />
-              {otherUnread > 0 ? (
-                <Text testID="other-unread" className="text-base font-semibold text-fg">
-                  {otherUnread > 99 ? '99+' : otherUnread}
-                </Text>
-              ) : null}
-            </Pressable>
-          </View>
-          {/* 가운데: 상대 닉네임 (누르면 프로필) */}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${other.nickname}님 프로필 보기`}
-            disabled={!openProfile}
-            onPress={openProfile}
-            className="max-w-[60%] px-2">
-            <Text numberOfLines={1} className="text-lg font-semibold text-fg">
-              {other.nickname}
-            </Text>
-          </Pressable>
-          <View className="flex-1 items-end">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="신고, 차단, 매칭 해제"
-              hitSlop={8}
-              onPress={() => setSafetyOpen(true)}>
-              <Ionicons name="ellipsis-horizontal" size={24} color={colors.muted} />
-            </Pressable>
-          </View>
-        </View>
-
-        {messages.isPending ? (
-          <View className="flex-1 items-center justify-center">
-            <ActivityIndicator color={colors.brand} />
-          </View>
-        ) : (
-          <FlatList
-            ref={listRef}
-            inverted
-            data={rows}
-            keyExtractor={(item) => item.message.id}
-            renderItem={({ item }) => <Bubble row={item} other={other} onOpenProfile={openProfile} />}
-            contentContainerClassName="px-4 py-3"
-            keyboardShouldPersistTaps="handled"
-            // 뒤집힌 목록이라 "끝"은 화면 위쪽(가장 오래된 메시지)입니다. 거기 가까워지면 예전 메시지를 더 받습니다.
-            onEndReached={handleLoadOlder}
-            onEndReachedThreshold={0.3}
-            ListFooterComponent={
-              loadingOlder ? (
-                <View testID="loading-older" className="items-center py-3">
-                  <ActivityIndicator color={colors.brand} />
-                </View>
-              ) : undefined
-            }
-            // 대화 목록을 끌면 키보드가 내려갑니다. 앱(iOS)은 카카오톡처럼 손가락을 따라 내려가고, 웹은 위의 useDragToDismissKeyboard.
-            keyboardDismissMode={
-              Platform.OS === 'web' ? 'none' : Platform.OS === 'ios' ? 'interactive' : 'on-drag'
-            }
-            ListEmptyComponent={
-              // 뒤집힌 목록 안에서는 내용도 뒤집히므로 다시 돌려 놓습니다.
-              <View className="items-center py-16" style={{ transform: [{ scaleY: -1 }] }}>
-                <Text className="text-base text-muted">첫 메시지를 보내 대화를 시작해 보세요.</Text>
-              </View>
-            }
-          />
-        )}
-
-        {error ? <Text className="px-4 pb-1 text-sm text-red-600">{error}</Text> : null}
-
-        {active ? (
-          <View
-            testID="chat-input-bar"
-            className="flex-row items-end gap-2 border-t border-line bg-card px-3 py-2">
-            <TextInput
-              accessibilityLabel="메시지 입력"
-              // 웹의 파란 포커스 테두리를 없애 입력창이 두꺼워 보이지 않게 합니다.
-              className="max-h-32 min-h-10 flex-1 rounded-2xl bg-field px-4 py-2 text-base text-fg"
-              style={{ outlineWidth: 0 }}
-              placeholder="메시지 보내기"
-              placeholderTextColor={colors.subtle}
-              value={draft}
-              onChangeText={setDraft}
-              maxLength={MESSAGE_MAX}
-              multiline
-              rows={1}
-              // 웹: Enter 로 전송, Shift+Enter 로 줄바꿈
-              onKeyPress={(event) => {
-                const key = event.nativeEvent as unknown as { key: string; shiftKey?: boolean };
-                if (Platform.OS === 'web' && key.key === 'Enter' && !key.shiftKey) {
-                  event.preventDefault();
-                  handleSend();
+        {/* PC·태블릿처럼 넓은 화면에서는 대화를 가운데로 모읍니다 */}
+        <View className="w-full max-w-2xl flex-1 self-center border-line md:border-x">
+          <View className="flex-row items-center border-b border-line bg-card px-3 py-3">
+            {/* 왼쪽: 뒤로 가기 + 다른 대화의 안 읽은 메시지 수 */}
+            <View className="flex-1 items-start">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  otherUnread > 0 ? `뒤로, 다른 대화에 안 읽은 메시지 ${otherUnread}개` : '뒤로'
                 }
-              }}
+                hitSlop={8}
+                onPress={goBack}
+                className="flex-row items-center gap-0.5">
+                <Ionicons name="chevron-back" size={26} color={colors.fg} />
+                {otherUnread > 0 ? (
+                  <Text testID="other-unread" className="text-base font-semibold text-fg">
+                    {otherUnread > 99 ? '99+' : otherUnread}
+                  </Text>
+                ) : null}
+              </Pressable>
+            </View>
+            {/* 가운데: 상대 닉네임 (누르면 프로필) */}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${other.nickname}님 프로필 보기`}
+              disabled={!openProfile}
+              onPress={openProfile}
+              className="max-w-[60%] px-2">
+              <Text numberOfLines={1} className="text-lg font-semibold text-fg">
+                {other.nickname}
+              </Text>
+            </Pressable>
+            <View className="flex-1 items-end">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="신고, 차단, 매칭 해제"
+                hitSlop={8}
+                onPress={() => setSafetyOpen(true)}>
+                <Ionicons name="ellipsis-horizontal" size={24} color={colors.muted} />
+              </Pressable>
+            </View>
+          </View>
+
+          {messages.isPending ? (
+            <View className="flex-1 items-center justify-center">
+              <ActivityIndicator color={colors.brand} />
+            </View>
+          ) : (
+            <FlatList
+              ref={listRef}
+              inverted
+              data={rows}
+              keyExtractor={(item) => item.message.id}
+              renderItem={({ item }) => <Bubble row={item} other={other} onOpenProfile={openProfile} />}
+              contentContainerClassName="px-4 py-3"
+              keyboardShouldPersistTaps="handled"
+              // 뒤집힌 목록이라 "끝"은 화면 위쪽(가장 오래된 메시지)입니다. 거기 가까워지면 예전 메시지를 더 받습니다.
+              onEndReached={handleLoadOlder}
+              onEndReachedThreshold={0.3}
+              ListFooterComponent={
+                loadingOlder ? (
+                  <View testID="loading-older" className="items-center py-3">
+                    <ActivityIndicator color={colors.brand} />
+                  </View>
+                ) : undefined
+              }
+              // 대화 목록을 끌면 키보드가 내려갑니다. 앱(iOS)은 카카오톡처럼 손가락을 따라 내려가고, 웹은 위의 useDragToDismissKeyboard.
+              keyboardDismissMode={
+                Platform.OS === 'web' ? 'none' : Platform.OS === 'ios' ? 'interactive' : 'on-drag'
+              }
+              ListEmptyComponent={
+                // 뒤집힌 목록 안에서는 내용도 뒤집히므로 다시 돌려 놓습니다.
+                <View className="items-center py-16" style={{ transform: [{ scaleY: -1 }] }}>
+                  <Text className="text-base text-muted">첫 메시지를 보내 대화를 시작해 보세요.</Text>
+                </View>
+              }
             />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="사진 첨부"
-              disabled={sendingPhoto}
-              onPress={handleAttach}
-              className="h-10 w-10 items-center justify-center rounded-full border border-line bg-field active:opacity-70">
-              <Ionicons name="add" size={24} color={colors.fg} />
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="보내기"
-              disabled={!draft.trim() || sending}
-              onPress={handleSend}
-              className={`h-10 w-10 items-center justify-center rounded-full bg-brand-500 ${!draft.trim() || sending ? 'opacity-40' : ''}`}>
-              <Ionicons name="arrow-up" size={20} color="#ffffff" />
-            </Pressable>
-          </View>
-        ) : (
-          <View className="border-t border-line bg-card px-4 py-4">
-            <Text className="text-center text-sm text-muted">대화가 종료되어 메시지를 보낼 수 없어요.</Text>
-          </View>
-        )}
-        {Platform.OS === 'web' ? null : <KeyboardFollowSpacer color={colors.card} />}
+          )}
+
+          {error ? <Text className="px-4 pb-1 text-sm text-danger">{error}</Text> : null}
+
+          {active ? (
+            <View
+              testID="chat-input-bar"
+              className="flex-row items-end gap-2 border-t border-line bg-card px-3 py-2">
+              <TextInput
+                accessibilityLabel="메시지 입력"
+                // 웹의 파란 포커스 테두리를 없애 입력창이 두꺼워 보이지 않게 합니다.
+                className="max-h-32 min-h-10 flex-1 rounded-2xl bg-field px-4 py-2 text-base text-fg"
+                style={{ outlineWidth: 0 }}
+                placeholder="메시지 보내기"
+                placeholderTextColor={colors.subtle}
+                value={draft}
+                onChangeText={setDraft}
+                maxLength={MESSAGE_MAX}
+                multiline
+                rows={1}
+                // 웹: Enter 로 전송, Shift+Enter 로 줄바꿈
+                onKeyPress={(event) => {
+                  const key = event.nativeEvent as unknown as { key: string; shiftKey?: boolean };
+                  if (Platform.OS === 'web' && key.key === 'Enter' && !key.shiftKey) {
+                    event.preventDefault();
+                    handleSend();
+                  }
+                }}
+              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="사진 첨부"
+                disabled={sendingPhoto}
+                onPress={handleAttach}
+                className="h-10 w-10 items-center justify-center rounded-full border border-line bg-field active:opacity-70">
+                <Ionicons name="add" size={24} color={colors.fg} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="보내기"
+                disabled={!draft.trim() || sending}
+                onPress={handleSend}
+                className={`h-10 w-10 items-center justify-center rounded-full bg-brand-500 ${!draft.trim() || sending ? 'opacity-40' : ''}`}>
+                <Ionicons name="arrow-up" size={20} color="#ffffff" />
+              </Pressable>
+            </View>
+          ) : (
+            <View className="border-t border-line bg-card px-4 py-4">
+              <Text className="text-center text-sm text-muted">대화가 종료되어 메시지를 보낼 수 없어요.</Text>
+            </View>
+          )}
+          {Platform.OS === 'web' ? null : <KeyboardFollowSpacer color={colors.card} />}
+        </View>
       </Avoider>
 
       <Modal

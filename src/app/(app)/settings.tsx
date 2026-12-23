@@ -112,7 +112,7 @@ function NotificationSection({ userId }: { userId: string }) {
           ))
         )}
       </Section>
-      {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
+      {error ? <Text className="text-sm text-danger">{error}</Text> : null}
       <Text className="text-sm leading-5 text-subtle">
         푸시 알림은 앱 출시 단계에서 제공될 예정이에요. 지금 고른 설정은 저장되어 그때부터 적용됩니다.
       </Text>
@@ -136,7 +136,7 @@ function Row({ label, onPress, danger }: { label: string; onPress: () => void; d
       accessibilityLabel={label}
       onPress={onPress}
       className="flex-row items-center gap-3 border-b border-line px-4 py-3 last:border-b-0 active:bg-field">
-      <Text className={`flex-1 text-base ${danger ? 'text-red-600' : 'text-fg'}`}>{label}</Text>
+      <Text className={`flex-1 text-base ${danger ? 'text-danger' : 'text-fg'}`}>{label}</Text>
       <Ionicons name="chevron-forward" size={20} color={colors.subtle} />
     </Pressable>
   );
@@ -156,18 +156,7 @@ export default function SettingsScreen() {
   const { data: profile } = useMyProfile();
 
   return (
-    <Screen>
-      <View className="flex-row items-center gap-2">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="뒤로"
-          hitSlop={8}
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}>
-          <Ionicons name="chevron-back" size={28} color={colors.fg} />
-        </Pressable>
-        <Text className="text-3xl font-bold text-fg">설정</Text>
-      </View>
-
+    <Screen title="설정" onBack={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}>
       {profile ? (
         <Section title="만남">
           <Pressable

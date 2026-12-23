@@ -136,7 +136,7 @@ export function SafetySheet({ visible, onClose, myId, target, matchId, onUnmatch
             </>
           ) : null}
 
-          {error ? <Text className="text-sm text-red-600">{error}</Text> : null}
+          {error ? <Text className="text-sm text-danger">{error}</Text> : null}
           <Button title="닫기" variant="ghost" onPress={close} disabled={busy} />
         </View>
       </View>
