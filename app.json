@@ -7,7 +7,11 @@
     "icon": "./assets/images/icon.png",
     "scheme": "fidera",
     "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.fidera.app"
+    },
     "android": {
+      "package": "com.fidera.app",
       "adaptiveIcon": {
         "backgroundColor": "#c2552f",
         "foregroundImage": "./assets/images/android-icon-foreground.png"

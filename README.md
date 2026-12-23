@@ -102,6 +102,15 @@ npx supabase functions deploy delete-account --use-api
 
 3. 약관 초안(`src/features/consent/documents.ts`)의 `[상호명]` 등 대괄호 항목을 채우고, 게시 전 법률 검토를 받으세요.
 
+## 아이폰에 앱으로 설치 (맥 + Xcode, 무료 Apple 계정)
+
+1. `npx expo prebuild --platform ios` 로 `ios` 폴더 생성 (커밋하지 않음)
+2. `open ios/app.xcworkspace` → **app** → **Signing & Capabilities** → Team 에 본인 Apple 계정 선택
+3. 아이폰을 케이블로 연결하고 `npx expo run:ios --device --configuration Release`
+
+무료 계정으로 설치한 앱은 7일 뒤 열리지 않으므로 3번을 다시 실행합니다. 코드를 바꿨을 때도 3번을 다시 실행하고,
+`app.json` 이나 네이티브 패키지가 바뀌었다면 1번부터 다시 합니다. 앱 고유 이름은 `com.fidera.app` 입니다.
+
 ## 웹 배포 (Vercel)
 
 1. https://vercel.com 에 GitHub 계정으로 가입 → **Add New → Project** → 이 저장소 선택
