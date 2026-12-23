@@ -179,6 +179,7 @@
 | 15 | `supabase_chat_images.sql` | 채팅 사진 보내기 (실행 후 `send-chat-image`·`delete-account` 함수 배포) |
 | 16 | `supabase_spatial_ref_sys_fix.sql` | Security Advisor 의 spatial_ref_sys 경고 대응 (앱 사용자의 좌표계 표 쓰기 차단) |
 | 17 | `supabase_message_rate_limit.sql` | 글자 메시지 도배 방지 (30초에 30개) |
+| 18 | `supabase_photo_privacy.sql` | 사진 열람 범위 좁히기: 관리자는 신고된 채팅 사진만, 회원은 추천·매칭·시그널 상대의 사진만 (2번·15번을 다시 실행했다면 이 파일도 다시 실행) |
 | 개발용 | `supabase_seed_test_users.sql`, `supabase_seed_reset.sql` | 가짜 프로필 생성 · 초기화 (실서비스에서 실행 금지) |
 
 Edge Function: `moderate-photo`, `update-profile-embedding`, `admin-review-selfie`, `delete-account`, `send-chat-image` 를 배포해야 합니다.
