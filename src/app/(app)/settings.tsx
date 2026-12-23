@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import Constants from 'expo-constants';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { type ReactNode, useState } from 'react';
-import { ActivityIndicator, Pressable, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, Switch, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
@@ -22,6 +22,13 @@ import { useThemeColors } from '@/theme/theme-view';
 import { hex, THEMES, type Theme } from '@/theme/themes';
 import type { Profile } from '@/types/db';
 import { REGION_DATA_CREDIT } from '@/features/location/api';
+
+/** 지금 어디서 실행 중인지. 회원이 문의할 때 앱과 웹을 구분하기 위해 버전 옆에 표시합니다. */
+function runtimeLabel() {
+  if (Platform.OS === 'web') return '웹';
+  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return '테스트용 Expo Go';
+  return Platform.OS === 'ios' ? 'iOS 앱' : 'Android 앱';
+}
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -208,7 +215,9 @@ export default function SettingsScreen() {
       </Section>
       <Button title="로그아웃" variant="secondary" onPress={signOut} />
 
-      {version ? <Text className="text-center text-sm text-subtle">버전 {version}</Text> : null}
+      <Text className="text-center text-sm text-subtle">
+        {version ? `버전 ${version} (${runtimeLabel()})` : runtimeLabel()}
+      </Text>
       <Text className="text-center text-xs leading-4 text-subtle">{REGION_DATA_CREDIT}</Text>
     </Screen>
   );
