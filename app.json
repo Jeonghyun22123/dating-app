@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "결이",
+    "name": "피데라",
     "slug": "dating-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "gyeori",
+    "scheme": "fidera",
     "userInterfaceStyle": "automatic",
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#161310",
+        "backgroundColor": "#c2552f",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false
@@ -26,7 +26,7 @@
         {
           "backgroundColor": "#161310",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 220
+          "imageWidth": 260
         }
       ],
       "expo-localization",

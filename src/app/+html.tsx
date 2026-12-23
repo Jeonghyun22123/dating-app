@@ -24,7 +24,7 @@ export default function Root({ children }: PropsWithChildren) {
           name="viewport"
           content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover, interactive-widget=resizes-content"
         />
-        <title>결이</title>
+        <title>피데라</title>
         <meta name="description" content="취미와 동네로 만나는 신뢰 기반 만남" />
         {/* 위쪽 줄 색. 앱이 켜지면 테마에 맞게 바꿉니다 (theme/use-web-status-bar.ts) */}
         <meta name="theme-color" content="#161310" />
@@ -33,7 +33,7 @@ export default function Root({ children }: PropsWithChildren) {
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-title" content="결이" />
+        <meta name="apple-mobile-web-app-title" content="피데라" />
         {/* 시계 줄을 검은 바탕으로 두고 앱은 그 아래부터 그립니다.
             "black-translucent"(투명)는 iOS 26 홈 화면 앱에서 화면 높이를 시계 줄만큼 짧게 잡으면서
             맨 위부터 그려, 아래에 칠할 수 없는 빈 띠가 생깁니다 (실기기 진단: 화면 852, 보이는 높이 793). */}

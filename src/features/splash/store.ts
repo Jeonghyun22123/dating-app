@@ -13,8 +13,8 @@ type SplashState = {
 
 export const useSplashStore = create<SplashState>(() => ({ ready: false, warming: false, done: false }));
 
-/** 표지는 최소 이만큼 보여줍니다 (로고 애니메이션이 끝까지 보이도록). */
-export const SPLASH_MIN_MS = 1500;
+/** 표지는 최소 이만큼 보여줍니다 (로고 애니메이션이 끝나고 소개 문구를 읽을 수 있도록). */
+export const SPLASH_MIN_MS = 2500;
 /** 준비가 늦어져도 이 시간이 지나면 표지를 걷습니다. */
 export const SPLASH_MAX_MS = 5000;
 
