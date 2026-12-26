@@ -30,6 +30,8 @@ module.exports = {
           600: themed('brand-600'),
           700: themed('brand-700'),
         },
+        // 두 번째 강조색: 신뢰 배지, 취미, 공통점
+        leaf: { 50: themed('leaf-50'), 500: themed('leaf-500'), 600: themed('leaf-600') },
       },
     },
   },

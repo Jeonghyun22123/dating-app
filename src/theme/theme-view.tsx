@@ -39,6 +39,8 @@ export function useThemeColors() {
       brand: hex(p.brand500),
       brandText: hex(p.brand600),
       danger: hex(p.danger),
+      leaf: hex(p.leaf500),
+      leafText: hex(p.leaf600),
     };
   }, [themeId]);
 }

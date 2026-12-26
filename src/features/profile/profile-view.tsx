@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Avatar } from '@/components/ui/avatar';
 import { photoSource } from '@/features/photos/api';
 import { PhotoViewer } from '@/features/photos/photo-viewer';
+import { useThemeColors } from '@/theme/theme-view';
 
 export type ViewPhoto = {
   key: string;
@@ -17,19 +18,20 @@ export type ViewPhoto = {
 export type ViewBadge = 'high' | 'verified' | 'pending' | 'rejected' | null;
 
 function Badge({ badge }: { badge: ViewBadge }) {
+  const colors = useThemeColors();
   if (badge === 'high') {
     return (
-      <View className="flex-row items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5">
-        <Ionicons name="shield-checkmark" size={12} color="#422006" />
-        <Text className="text-xs font-semibold text-amber-950">신뢰 높음</Text>
+      <View className="flex-row items-center gap-1 rounded-full bg-leaf-500 px-2 py-0.5">
+        <Ionicons name="shield-checkmark" size={12} color="#ffffff" />
+        <Text className="text-xs font-semibold text-white">신뢰 높음</Text>
       </View>
     );
   }
   if (badge === 'verified') {
     return (
-      <View className="flex-row items-center gap-1 rounded-full bg-emerald-500 px-2 py-0.5">
-        <Ionicons name="checkmark-circle" size={12} color="#ffffff" />
-        <Text className="text-xs font-semibold text-white">본인 인증</Text>
+      <View className="flex-row items-center gap-1 rounded-full bg-leaf-50 px-2 py-0.5">
+        <Ionicons name="checkmark-circle" size={12} color={colors.leafText} />
+        <Text className="text-xs font-semibold text-leaf-600">본인 인증</Text>
       </View>
     );
   }
@@ -114,8 +116,8 @@ export function ProfileView({
       {hobbies.length > 0 ? (
         <View className="flex-row flex-wrap gap-1.5">
           {hobbies.map((hobby) => (
-            <View key={hobby} className="rounded-full bg-field px-3 py-1">
-              <Text className="text-sm text-fg">{hobby}</Text>
+            <View key={hobby} className="rounded-full bg-leaf-50 px-3 py-1">
+              <Text className="text-sm text-leaf-600">{hobby}</Text>
             </View>
           ))}
         </View>

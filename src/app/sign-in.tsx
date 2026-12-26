@@ -8,6 +8,7 @@ import { ErrorText, Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { authErrorMessage, isValidEmail, signIn } from '@/lib/auth';
 import { BrandLogo } from '@/components/ui/brand-logo';
+import { Illustration } from '@/components/ui/illustration';
 
 export default function SignInScreen() {
   const [email, setEmail] = useState('');
@@ -31,7 +32,15 @@ export default function SignInScreen() {
   }
 
   return (
-    <Screen hero={<BrandLogo />} title="다시 만나서 반가워요" subtitle="계정으로 로그인해 주세요.">
+    <Screen
+      hero={
+        <View className="gap-4">
+          <BrandLogo width={190} />
+          <Illustration name="couple" width={270} />
+        </View>
+      }
+      title="다시 만나서 반가워요"
+      subtitle="계정으로 로그인해 주세요.">
       <View className="gap-4">
         <TextField
           label="이메일"

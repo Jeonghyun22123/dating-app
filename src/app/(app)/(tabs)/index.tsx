@@ -16,6 +16,7 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
+import { Illustration } from '@/components/ui/illustration';
 import { refreshDiscover, swipeProfile, useDiscover, type DiscoverProfile } from '@/features/discover/api';
 import { DeckCard, type DeckAction } from '@/features/discover/deck-card';
 import { photoSource } from '@/features/photos/api';
@@ -278,14 +279,14 @@ function ProfileCard({
                 </View>
               ) : null}
               {profile.trust_level === 'high' ? (
-                <View className="flex-row items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1">
-                  <Ionicons name="shield-checkmark" size={14} color="#422006" />
-                  <Text className="text-xs font-semibold text-amber-950">신뢰 높음</Text>
+                <View className="flex-row items-center gap-1 rounded-full bg-leaf-500 px-2.5 py-1">
+                  <Ionicons name="shield-checkmark" size={14} color="#ffffff" />
+                  <Text className="text-xs font-semibold text-white">신뢰 높음</Text>
                 </View>
               ) : profile.verification_status === 'approved' ? (
-                <View className="flex-row items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1">
-                  <Ionicons name="checkmark-circle" size={14} color="#ffffff" />
-                  <Text className="text-xs font-semibold text-white">본인 인증</Text>
+                <View className="flex-row items-center gap-1 rounded-full bg-leaf-50 px-2.5 py-1">
+                  <Ionicons name="checkmark-circle" size={14} color={colors.leafText} />
+                  <Text className="text-xs font-semibold text-leaf-600">본인 인증</Text>
                 </View>
               ) : null}
             </View>
@@ -306,7 +307,7 @@ function ProfileCard({
                 return (
                   <View
                     key={hobby}
-                    className={`rounded-full px-3 py-1 ${shared ? 'bg-brand-500' : 'bg-white/25'}`}>
+                    className={`rounded-full px-3 py-1 ${shared ? 'bg-leaf-500' : 'bg-white/25'}`}>
                     <Text className={`text-sm text-white ${shared ? 'font-semibold' : ''}`}>{hobby}</Text>
                   </View>
                 );
@@ -375,6 +376,7 @@ function statusText(quota: SwipeQuota | undefined, spotlightUntil: string | null
 function OutOfSwipes({ resetsAt, onShowLikes }: { resetsAt: string | null; onShowLikes: () => void }) {
   return (
     <View className="flex-1 items-center justify-center gap-5 px-6">
+      <Illustration name="map" width={260} />
       <Text className="text-center text-xl font-bold text-fg">오늘의 둘러보기를 모두 사용했어요</Text>
       <Text className="text-center text-base leading-6 text-muted">
         {resetsAt
@@ -554,6 +556,7 @@ export default function DiscoverScreen() {
               </>
             ) : (
               <>
+                <Illustration name="map" width={260} />
                 <Text className="text-center text-xl font-bold text-fg">
                   조건에 맞는 새로운 사람을 모두 봤어요
                 </Text>
@@ -617,6 +620,7 @@ export default function DiscoverScreen() {
       <Modal visible={!!matched} transparent animationType="fade" onRequestClose={() => setMatched(null)}>
         <ThemeView className="flex-1 items-center justify-center bg-black/60 px-6">
           <View className="w-full max-w-sm gap-4 rounded-3xl bg-card p-6">
+            <Illustration name="couple" />
             <Text className="text-center text-2xl font-bold text-brand-600">서로 관심을 보였어요</Text>
             <Text className="text-center text-base leading-6 text-muted">
               {matched?.nickname}님과 연결되었어요. 먼저 인사를 건네보세요.

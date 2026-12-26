@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { TitleLine } from '@/components/ui/title-line';
 import { useThemeColors } from '@/theme/theme-view';
 import { useMarkAppReady } from '@/features/splash/store';
 
@@ -55,6 +56,8 @@ export function Screen({ title, subtitle, progress, children, footer, onBack, he
               <View className="gap-2">
                 {progress ? <Text className="text-sm font-semibold text-brand-600">{progress}</Text> : null}
                 <Text className="text-3xl font-bold text-fg">{title}</Text>
+                {/* 뒤로 가기가 없는 첫 화면(탭, 로그인)에만 손그림 밑줄을 둡니다 */}
+                {onBack || progress ? null : <TitleLine />}
                 {subtitle ? <Text className="text-base leading-6 text-muted">{subtitle}</Text> : null}
               </View>
             ) : null}

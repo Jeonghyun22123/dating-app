@@ -1,6 +1,7 @@
+import { Image } from 'expo-image';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedProps,
@@ -8,25 +9,24 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withDelay,
-  withRepeat,
-  withSequence,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Defs, Ellipse, G, Path, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
 import {
   BRAND,
   COVER,
-  MARK_PATHS,
-  MARK_STROKE,
+  COVER_HEART_PATH,
+  SCRIBBLE_LEN,
+  SCRIBBLE_PATH,
   TAGLINE_PATH,
-  WORD_PATHS,
-  WORD_STROKE,
+  WORD_PATH,
 } from '@/features/brand/paths';
 import { useThemeStore } from '@/stores/theme-store';
 
 import { SPLASH_MAX_MS, SPLASH_MIN_MS, useSplashStore } from './store';
-import { DRAW_END, DRAW_MS, STAGGER_MS, TAG_AT, WORD_AT } from './timing';
+import { HEART_AT, LINE_AT, LINE_MS, TAG_AT, WORD_AT, WORD_MS } from './timing';
 
 // 휴대폰 앱: 기본 시작 화면을 바로 닫지 않고, 같은 모양의 표지(아래)가 그려진 뒤에 닫습니다.
 if (Platform.OS !== 'web') SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -72,57 +72,56 @@ function WebSplashCover() {
 }
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
-
-type DrawnPathProps = { d: string; len: number; stroke: string; index: number; reduce: boolean };
-
-function DrawnPath({ d, len, stroke, index, reduce }: DrawnPathProps) {
-  // 선 길이보다 선 굵기만큼 더 밀어 두어야 그리기 전 시작점·끝점에 둥근 점이 생기지 않습니다.
-  const offset = useSharedValue(reduce ? 0 : len + MARK_STROKE);
-  useEffect(() => {
-    if (reduce) return;
-    offset.value = withDelay(
-      index * STAGGER_MS,
-      withTiming(0, { duration: DRAW_MS, easing: Easing.bezier(0.6, 0, 0.3, 1) }),
-    );
-  }, [index, offset, reduce]);
-  const props = useAnimatedProps(() => ({ strokeDashoffset: offset.value }));
-  return <AnimatedPath d={d} stroke={stroke} strokeDasharray={[len, len + 100]} animatedProps={props} />;
-}
-
 const SOFT = Easing.bezier(0.2, 0.7, 0.2, 1);
+const ART = {
+  day: require('../../../public/brand/cover-day.webp'),
+  night: require('../../../public/brand/cover-night.webp'),
+};
+const VIEW_BOX = `0 0 ${COVER.width} ${COVER.height}`;
+const hideNativeSplash = () => {
+  SplashScreen.hideAsync().catch(() => {});
+};
 
-/** 휴대폰 앱: 같은 표지를 화면 위에 그리고, 빛·하트 → 이름 → 소개 문구 → 걷어 내기 순서로 움직입니다. */
+/** 휴대폰 앱: 같은 표지를 화면 위에 그리고, 그림 → 이름 → 하트·밑줄 → 소개 문구 → 걷어 내기 순서로 움직입니다. */
 function NativeSplashCover() {
   const themeId = useThemeStore((s) => s.themeId);
   const colors = BRAND[themeId] ?? BRAND.dark;
   const reduce = useReducedMotion();
+  const window = useWindowDimensions();
   const hide = useShouldHide(START);
   const [gone, setGone] = useState(false);
 
+  // 태블릿처럼 넓은 화면에서는 그림을 가운데에 휴대폰 비율로 둡니다.
+  const width = Math.min(window.width, window.height * 0.56);
+  const textHeight = (width * COVER.height) / COVER.width;
+
   const from = reduce ? 1 : 0;
-  const glow = useSharedValue(from);
   const word = useSharedValue(from);
+  const heart = useSharedValue(from);
+  const line = useSharedValue(from);
   const tag = useSharedValue(from);
-  const beat = useSharedValue(1);
   const cover = useSharedValue(1);
 
   useEffect(() => {
+    // 그림을 읽지 못하더라도 기본 시작 화면에 멈춰 있지 않게 합니다.
+    const timer = setTimeout(hideNativeSplash, 800);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
     if (reduce) return;
-    glow.value = withTiming(1, { duration: 1800, easing: SOFT });
-    word.value = withDelay(WORD_AT, withTiming(1, { duration: 800, easing: SOFT }));
-    tag.value = withDelay(TAG_AT, withTiming(1, { duration: 1000, easing: SOFT }));
-    beat.value = withDelay(
-      DRAW_END,
-      withRepeat(
-        withSequence(withTiming(1.045, { duration: 720 }), withTiming(1, { duration: 1080 })),
-        -1,
-      ),
+    word.value = withDelay(
+      WORD_AT,
+      withTiming(1, { duration: WORD_MS, easing: Easing.bezier(0.45, 0.1, 0.35, 1) }),
     );
-  }, [beat, glow, reduce, tag, word]);
+    heart.value = withDelay(HEART_AT, withSpring(1, { mass: 1, damping: 11, stiffness: 180 }));
+    line.value = withDelay(LINE_AT, withTiming(1, { duration: LINE_MS, easing: Easing.out(Easing.quad) }));
+    tag.value = withDelay(TAG_AT, withTiming(1, { duration: 800, easing: SOFT }));
+  }, [heart, line, reduce, tag, word]);
 
   useEffect(() => {
     if (!hide) return;
-    cover.value = withTiming(0, { duration: 450 }, () => {});
+    cover.value = withTiming(0, { duration: 450 });
     const timer = setTimeout(() => {
       setGone(true);
       useSplashStore.setState({ done: true });
@@ -130,99 +129,102 @@ function NativeSplashCover() {
     return () => clearTimeout(timer);
   }, [cover, hide]);
 
-  const coverStyle = useAnimatedStyle(() => ({
-    opacity: cover.value,
-    transform: [{ scale: reduce ? 1 : 1 + (1 - cover.value) * 0.06 }],
-  }));
-  const glowStyle = useAnimatedStyle(() => ({
-    opacity: glow.value * colors.glowOpacity,
-    transform: [{ translateY: (1 - glow.value) * 90 }],
-  }));
-  const heartStyle = useAnimatedStyle(() => ({ transform: [{ scale: beat.value }] }));
-  const wordStyle = useAnimatedStyle(() => ({
-    opacity: word.value,
-    transform: [{ translateY: (1 - word.value) * 5 }],
+  const coverStyle = useAnimatedStyle(() => ({ opacity: cover.value }));
+  // 글자를 가린 창을 왼쪽에서 오른쪽으로 넓혀 손으로 쓰는 느낌을 냅니다.
+  const wordStyle = useAnimatedStyle(() => ({ width: word.value * width * COVER.wordEnd }));
+  const heartStyle = useAnimatedStyle(() => ({
+    opacity: Math.min(heart.value * 2, 1),
+    transform: [{ scale: 0.2 + heart.value * 0.8 }],
   }));
   const tagStyle = useAnimatedStyle(() => ({
     opacity: tag.value,
-    transform: [{ translateY: (1 - tag.value) * 5 }],
+    transform: [{ translateY: (1 - tag.value) * 8 }],
   }));
+  const lineProps = useAnimatedProps(() => ({ strokeDashoffset: (1 - line.value) * (SCRIBBLE_LEN + 4) }));
 
   if (gone) return null;
-  const glowColor = `rgb(${colors.glow.split(' ').join(', ')})`;
+  const unit = width / COVER.width;
+  const heartSize = 48 * unit;
   return (
     <Animated.View
       pointerEvents={hide ? 'none' : 'auto'}
-      onLayout={() => SplashScreen.hideAsync().catch(() => {})}
       style={[
         StyleSheet.absoluteFill,
-        { backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', zIndex: 1000 },
+        { backgroundColor: colors.bg, alignItems: 'center', zIndex: 1000 },
         coverStyle,
       ]}>
-      {/* 아래에서 떠오르는 새벽빛 (웹의 radial-gradient 와 같은 모양) */}
-      <Animated.View style={[StyleSheet.absoluteFill, glowStyle]}>
-        <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <Defs>
-            <RadialGradient id="glow" cx="50%" cy="50%" rx="50%" ry="50%">
-              <Stop offset="0" stopColor={glowColor} stopOpacity={1} />
-              <Stop offset="0.45" stopColor={glowColor} stopOpacity={0.42} />
-              <Stop offset="1" stopColor={glowColor} stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Ellipse cx={50} cy={107} rx={110} ry={47} fill="url(#glow)" />
-        </Svg>
-      </Animated.View>
-
-      <Animated.View style={{ width: '62%', maxWidth: 280, aspectRatio: COVER.width / COVER.height }}>
-        <Animated.View
-          style={[
-            StyleSheet.absoluteFill,
-            { transformOrigin: ['50%', `${COVER.markCenterY * 100}%`, 0] },
-            heartStyle,
-          ]}>
-          <Svg width="100%" height="100%" viewBox={COVER.viewBox}>
-            <G transform={COVER.mark} fill="none" strokeWidth={MARK_STROKE} strokeLinecap="round">
-              {MARK_PATHS.map((path, index) => (
-                <DrawnPath
-                  key={index}
-                  d={path.d}
-                  len={path.len}
-                  stroke={colors[path.tone]}
-                  index={index}
-                  reduce={reduce}
-                />
-              ))}
-            </G>
-          </Svg>
-        </Animated.View>
-        <Animated.View style={[StyleSheet.absoluteFill, wordStyle]}>
-          <Svg width="100%" height="100%" viewBox={COVER.viewBox}>
-            <G
-              transform={COVER.word}
+      <View style={{ width, height: '100%' }}>
+        <Image
+          source={ART[colors.art]}
+          contentFit="cover"
+          contentPosition="bottom"
+          onLoad={hideNativeSplash}
+          style={StyleSheet.absoluteFill}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: window.height * COVER.top,
+            width,
+            height: textHeight,
+          }}>
+          <Animated.View style={[{ height: '100%', overflow: 'hidden' }, wordStyle]}>
+            <Svg width={width} height={textHeight} viewBox={VIEW_BOX}>
+              <Path
+                transform={COVER.word}
+                d={WORD_PATH}
+                fill={colors.word}
+                stroke={colors.word}
+                strokeWidth={1.7}
+              />
+            </Svg>
+          </Animated.View>
+          <Animated.View
+            style={[
+              {
+                position: 'absolute',
+                left: COVER.heartX * unit - heartSize / 2,
+                top: COVER.heartY * unit - heartSize / 2,
+              },
+              heartStyle,
+            ]}>
+            <Svg width={heartSize} height={heartSize} viewBox="-24 -24 48 48">
+              <Path
+                d={COVER_HEART_PATH}
+                fill="none"
+                stroke={colors.accent}
+                strokeWidth={2.5}
+                strokeLinejoin="round"
+              />
+            </Svg>
+          </Animated.View>
+          <Svg style={StyleSheet.absoluteFill} width={width} height={textHeight} viewBox={VIEW_BOX}>
+            <AnimatedPath
+              d={SCRIBBLE_PATH}
               fill="none"
-              stroke={colors.word}
-              strokeWidth={WORD_STROKE}
+              stroke={colors.accent}
+              strokeWidth={2.6}
               strokeLinecap="round"
-              strokeLinejoin="round">
-              {WORD_PATHS.map((d) => (
-                <Path key={d} d={d} />
-              ))}
-            </G>
+              strokeLinejoin="round"
+              strokeDasharray={[SCRIBBLE_LEN, SCRIBBLE_LEN + 20]}
+              animatedProps={lineProps}
+            />
           </Svg>
-        </Animated.View>
-        <Animated.View style={[StyleSheet.absoluteFill, tagStyle]}>
-          <Svg width="100%" height="100%" viewBox={COVER.viewBox}>
-            <Path transform={COVER.tagline} d={TAGLINE_PATH} fill={colors.tag} />
-          </Svg>
-        </Animated.View>
-      </Animated.View>
+          <Animated.View style={[StyleSheet.absoluteFill, tagStyle]}>
+            <Svg width={width} height={textHeight} viewBox={VIEW_BOX}>
+              <Path transform={COVER.tagline} d={TAGLINE_PATH} fill={colors.tag} />
+            </Svg>
+          </Animated.View>
+        </View>
+      </View>
     </Animated.View>
   );
 }
 
 /**
- * 앱을 처음 켤 때 화면을 덮는 로고 표지.
- * 첫 화면이 준비되면(markAppReady) 최소 2.5초, 최대 5초 규칙에 맞춰 부드럽게 사라집니다.
+ * 앱을 처음 켤 때 화면을 덮는 그림 표지.
+ * 첫 화면이 준비되면(markAppReady) 최소 3초, 최대 5초 규칙에 맞춰 부드럽게 사라집니다.
  */
 export function SplashCover() {
   return Platform.OS === 'web' ? <WebSplashCover /> : <NativeSplashCover />;

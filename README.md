@@ -1,4 +1,4 @@
-# 피데라 (FIDERA)
+# 반할지도
 
 신뢰 기반 취미·동네 매칭 & 실시간 채팅 앱. 전체 기획은 [CLAUDE.md](./CLAUDE.md), 진행 상황과 다음 단계는 [ROADMAP.md](./ROADMAP.md) 참고.
 
@@ -109,7 +109,7 @@ npx supabase functions deploy delete-account --use-api
 3. 아이폰을 케이블로 연결하고 `npx expo run:ios --device --configuration Release`
 
 무료 계정으로 설치한 앱은 7일 뒤 열리지 않으므로 3번을 다시 실행합니다. 코드를 바꿨을 때도 3번을 다시 실행하고,
-`app.json` 이나 네이티브 패키지가 바뀌었다면 1번부터 다시 합니다. 앱 고유 이름은 `com.fidera.app` 입니다.
+`app.json` 이나 네이티브 패키지가 바뀌었다면 1번부터 다시 합니다. 앱 고유 이름은 `com.fidera.app` 입니다 (이름의 상표 확인이 끝나면 새 이름으로 바꿉니다).
 
 ## 웹 배포 (Vercel)
 

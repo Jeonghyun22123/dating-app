@@ -63,8 +63,8 @@ export function TrustCard({ userId }: { userId: string }) {
           </View>
         </View>
         {data.level ? (
-          <View className="rounded-full bg-brand-50 px-3 py-1.5">
-            <Text className="text-sm font-semibold text-brand-600">{LEVEL_LABEL[data.level]} 배지</Text>
+          <View className="rounded-full bg-leaf-50 px-3 py-1.5">
+            <Text className="text-sm font-semibold text-leaf-600">{LEVEL_LABEL[data.level]} 배지</Text>
           </View>
         ) : null}
       </View>
@@ -75,7 +75,7 @@ export function TrustCard({ userId }: { userId: string }) {
             <Ionicons
               name={item.earned ? 'checkmark-circle' : 'ellipse-outline'}
               size={22}
-              color={item.earned ? colors.brand : colors.subtle}
+              color={item.earned ? colors.leafText : colors.subtle}
             />
             <View className="flex-1">
               <Text className={`text-base ${item.earned ? 'font-semibold text-fg' : 'text-muted'}`}>
@@ -83,7 +83,7 @@ export function TrustCard({ userId }: { userId: string }) {
               </Text>
               {item.earned ? null : <Text className="text-sm text-subtle">{ITEM_LABEL[item.key].how}</Text>}
             </View>
-            <Text className={`text-base ${item.earned ? 'font-semibold text-brand-600' : 'text-subtle'}`}>
+            <Text className={`text-base ${item.earned ? 'font-semibold text-leaf-600' : 'text-subtle'}`}>
               +{item.points.toFixed(1)}
             </Text>
           </View>

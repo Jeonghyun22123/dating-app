@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
+import { TitleLine } from '@/components/ui/title-line';
 import { calculateAge } from '@/features/identity/adult-verification';
 import { useMyPhotos } from '@/features/photos/api';
 import { refreshMyProfile, useMyProfile } from '@/features/profile/api';
@@ -54,7 +55,10 @@ export default function MyProfileScreen() {
   return (
     <Screen>
       <View className="flex-row items-center justify-between">
-        <Text className="text-3xl font-bold text-fg">내 프로필</Text>
+        <View className="gap-2">
+          <Text className="text-3xl font-bold text-fg">내 프로필</Text>
+          <TitleLine />
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="설정"

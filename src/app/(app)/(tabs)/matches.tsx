@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Illustration } from '@/components/ui/illustration';
 import { Screen } from '@/components/ui/screen';
 import { formatTime, useMatches, type MatchSummary } from '@/features/chat/api';
 import { useReceivedSignals } from '@/features/signals/api';
@@ -86,7 +87,10 @@ export default function MatchesScreen() {
       ) : matches.data.length === 0 ? (
         // 받은 시그널이 있으면 위에 이미 보여주고 있으므로 빈 화면 안내는 생략합니다.
         received.length > 0 ? null : (
-          <View className="gap-2 py-16">
+          <View className="gap-2 py-10">
+            <View className="mb-4">
+              <Illustration name="couple" />
+            </View>
             <Text className="text-center text-xl font-bold text-fg">아직 연결된 사람이 없어요</Text>
             <Text className="text-center text-base leading-6 text-muted">
               둘러보기에서 관심을 표현하면, 서로 통했을 때 여기에서 대화할 수 있어요.

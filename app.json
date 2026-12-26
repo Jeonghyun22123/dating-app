@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "피데라",
+    "name": "반할지도",
     "slug": "dating-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -13,7 +13,7 @@
     "android": {
       "package": "com.fidera.app",
       "adaptiveIcon": {
-        "backgroundColor": "#c2552f",
+        "backgroundColor": "#d4573b",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false
@@ -28,7 +28,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#161310",
+          "backgroundColor": "#3f2b1e",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 260
         }
