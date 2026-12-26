@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { Modal, Text, View } from 'react-native';
+import { Modal, View } from 'react-native';
 
+import { Text } from '@/components/ui/text';
 import { ThemeView } from '@/theme/theme-view';
 
 type Props = {

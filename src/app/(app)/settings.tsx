@@ -2,11 +2,14 @@ import { Ionicons } from '@expo/vector-icons';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { type ReactNode, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, Switch, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
+import { SectionTitle } from '@/components/ui/section-title';
+import { RowsSkeleton } from '@/components/ui/skeleton';
+import { Text } from '@/components/ui/text';
 import {
   NOTIFICATION_ITEMS,
   saveNotificationPrefs,
@@ -34,7 +37,7 @@ function runtimeLabel() {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View className="gap-2">
-      <Text className="text-sm font-semibold text-muted">{title}</Text>
+      <SectionTitle>{title}</SectionTitle>
       <Card className="overflow-hidden">{children}</Card>
     </View>
   );
@@ -88,8 +91,8 @@ function NotificationSection({ userId }: { userId: string }) {
     <View className="gap-2">
       <Section title="알림">
         {prefs.isPending ? (
-          <View className="items-center py-6">
-            <ActivityIndicator color={colors.brand} />
+          <View className="px-4 py-3">
+            <RowsSkeleton rows={3} />
           </View>
         ) : prefs.isError ? (
           // 개발 참고: DB 에 알림 설정 컬럼이 없을 때도 여기로 옵니다 (supabase_settings.sql 실행 필요).

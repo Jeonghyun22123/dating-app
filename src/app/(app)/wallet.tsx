@@ -1,11 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ErrorText, Screen } from '@/components/ui/screen';
+import { SectionTitle } from '@/components/ui/section-title';
+import { WalletSkeleton } from '@/components/ui/skeleton';
+import { Text } from '@/components/ui/text';
 import {
   activateSpotlight,
   formatDate,
@@ -49,7 +52,7 @@ export default function WalletScreen() {
             />
           </View>
         ) : (
-          <ActivityIndicator color={colors.brand} />
+          <WalletSkeleton />
         )}
       </Screen>
     );
@@ -99,7 +102,7 @@ export default function WalletScreen() {
       <Card className="gap-3 p-4">
         <View className="flex-row items-center gap-2">
           <Ionicons name="flash" size={20} color={colors.brand} />
-          <Text className="text-lg font-bold text-fg">스포트라이트</Text>
+          <SectionTitle>스포트라이트</SectionTitle>
         </View>
         <Text className="text-base leading-6 text-muted">
           {w.prices.spotlight_minutes}분 동안 내 프로필이 근처 사람들의 둘러보기 앞쪽에 보여요. 사용 중에 다시
@@ -123,14 +126,14 @@ export default function WalletScreen() {
       </Card>
 
       <Card className="gap-2 p-4">
-        <Text className="text-lg font-bold text-fg">하트 충전</Text>
+        <SectionTitle>하트 충전</SectionTitle>
         <Text className="text-base leading-6 text-muted">
           결제는 준비 중이에요. 곧 하트를 구매할 수 있어요.
         </Text>
       </Card>
 
       <View className="gap-2">
-        <Text className="text-sm font-semibold text-muted">사용 내역</Text>
+        <SectionTitle>사용 내역</SectionTitle>
         {w.transactions.length === 0 ? (
           <Text className="text-base text-subtle">아직 내역이 없어요.</Text>
         ) : (

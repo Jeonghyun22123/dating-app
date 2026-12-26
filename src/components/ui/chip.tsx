@@ -1,4 +1,5 @@
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
+import { Text } from '@/components/ui/text';
 
 type Props = { label: string; selected: boolean; onPress: () => void; disabled?: boolean };
 

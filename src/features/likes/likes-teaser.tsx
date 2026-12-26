@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { CARD } from '@/components/ui/card';
+import { Text } from '@/components/ui/text';
 import { useThemeColors } from '@/theme/theme-view';
 
 import { useReceivedLikesCount } from './api';

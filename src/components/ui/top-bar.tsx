@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps, ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Text } from '@/components/ui/text';
 import { useThemeColors } from '@/theme/theme-view';
 
 /** 상단 바와 제목 줄에 놓는 아이콘 버튼. 누르는 영역은 항상 44×44 입니다. */

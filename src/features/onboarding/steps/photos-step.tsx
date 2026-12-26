@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { ErrorText, Screen } from '@/components/ui/screen';
+import { Text } from '@/components/ui/text';
 import {
   deleteProfilePhoto,
   MAX_PHOTOS,

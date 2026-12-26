@@ -1,15 +1,17 @@
 import { useFocusEffect, usePreventRemove, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
 import { Dialog } from '@/components/ui/dialog';
 import { ErrorText, LoadingScreen, Screen } from '@/components/ui/screen';
+import { SectionTitle } from '@/components/ui/section-title';
 import { SelectCard } from '@/components/ui/select-card';
+import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { refreshMyProfile, updateProfile, useMyProfile } from '@/features/profile/api';
-import { HOBBY_TAGS, LIMITS, PURPOSES } from '@/features/profile/constants';
+import { LIMITS, PURPOSES } from '@/features/profile/constants';
+import { HobbyPicker } from '@/features/profile/hobby-picker';
 import type { Profile, Purpose } from '@/types/db';
 import { MbtiPicker, mbtiFromDraft, toMbtiDraft, type MbtiDraft } from '@/features/profile/mbti-picker';
 
@@ -109,10 +111,16 @@ function EditForm({ profile }: { profile: Profile }) {
         </View>
       </View>
 
-      <TextField label="닉네임" value={nickname} onChangeText={setNickname} maxLength={LIMITS.nicknameMax} />
+      <TextField
+        section
+        label="닉네임"
+        value={nickname}
+        onChangeText={setNickname}
+        maxLength={LIMITS.nicknameMax}
+      />
 
       <View className="gap-2">
-        <Text className="text-sm font-medium text-muted">만남 목적</Text>
+        <SectionTitle>만남 목적</SectionTitle>
         {PURPOSES.map((item) => (
           <SelectCard
             key={item.value}
@@ -126,27 +134,10 @@ function EditForm({ profile }: { profile: Profile }) {
 
       <MbtiPicker value={mbti} onChange={setMbti} />
 
-      <View className="gap-2">
-        <Text className="text-sm font-medium text-muted">
-          취미 ({hobbies.length}/{LIMITS.hobbiesMax})
-        </Text>
-        <View className="flex-row flex-wrap gap-2">
-          {HOBBY_TAGS.map((tag) => {
-            const selected = hobbies.includes(tag);
-            return (
-              <Chip
-                key={tag}
-                label={tag}
-                selected={selected}
-                disabled={!selected && hobbies.length >= LIMITS.hobbiesMax}
-                onPress={() => toggleHobby(tag)}
-              />
-            );
-          })}
-        </View>
-      </View>
+      <HobbyPicker value={hobbies} onToggle={toggleHobby} />
 
       <TextField
+        section
         label="자기소개"
         value={bio}
         onChangeText={setBio}

@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
 import { TextLink } from '@/components/ui/text-link';
 import { SocialButtons } from '@/features/social/social-buttons';
 import { ErrorText, Screen } from '@/components/ui/screen';

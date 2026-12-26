@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text } from '@/components/ui/text';
 import { TitleLine } from '@/components/ui/title-line';
 import { TopBar } from '@/components/ui/top-bar';
 import { useThemeColors } from '@/theme/theme-view';

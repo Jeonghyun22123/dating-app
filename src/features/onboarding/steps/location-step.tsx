@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { ErrorText, Screen } from '@/components/ui/screen';
+import { Text } from '@/components/ui/text';
 import {
   fullName,
   getCurrentCoords,

@@ -9,7 +9,6 @@ import {
   KeyboardAvoidingView as WebKeyboardAvoidingView,
   Platform,
   Pressable,
-  Text,
   TextInput,
   View,
 } from 'react-native';
@@ -19,6 +18,8 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Avatar } from '@/components/ui/avatar';
 import { Dialog } from '@/components/ui/dialog';
+import { MessagesSkeleton } from '@/components/ui/skeleton';
+import { Text } from '@/components/ui/text';
 import { IconButton, TopBar } from '@/components/ui/top-bar';
 import {
   ChatImageError,
@@ -430,9 +431,7 @@ export default function ChatScreen() {
           />
 
           {messages.isPending ? (
-            <View className="flex-1 items-center justify-center">
-              <ActivityIndicator color={colors.brand} />
-            </View>
+            <MessagesSkeleton />
           ) : loadFailed ? (
             <View className="flex-1 justify-center gap-4 px-6">
               <View className="gap-1">
@@ -493,7 +492,7 @@ export default function ChatScreen() {
                 className="max-h-32 min-h-10 flex-1 rounded-2xl bg-field px-4 py-2 text-base text-fg"
                 style={{ outlineWidth: 0 }}
                 placeholder="메시지 보내기"
-                placeholderTextColor={colors.subtle}
+                placeholderTextColor={colors.muted}
                 value={draft}
                 onChangeText={setDraft}
                 maxLength={MESSAGE_MAX}

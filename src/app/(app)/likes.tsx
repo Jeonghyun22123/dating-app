@@ -1,12 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Illustration } from '@/components/ui/illustration';
 import { Screen } from '@/components/ui/screen';
+import { PersonCardsSkeleton } from '@/components/ui/skeleton';
+import { Text } from '@/components/ui/text';
 import { matchesKey } from '@/features/chat/api';
 import { swipeProfile } from '@/features/discover/api';
 import {
@@ -18,7 +20,6 @@ import {
 import { PURPOSES } from '@/features/profile/constants';
 import { useWallet } from '@/features/wallet/api';
 import { queryClient } from '@/lib/query-client';
-import { useThemeColors } from '@/theme/theme-view';
 
 function LikeRow({ like }: { like: ReceivedLike }) {
   const router = useRouter();
@@ -69,7 +70,7 @@ function LikeRow({ like }: { like: ReceivedLike }) {
         </View>
         <View className="flex-[2]">
           <Button
-            title="관심 있어요 (바로 연결)"
+            title="관심 있어요"
             onPress={() => answer('like')}
             loading={busy === 'like'}
             disabled={busy !== null}
@@ -118,7 +119,6 @@ function FreeMemberGuide() {
 /** 받은 관심 명단 (프리미엄 회원 전용) */
 export default function LikesScreen() {
   const router = useRouter();
-  const colors = useThemeColors();
   const wallet = useWallet();
   const premium = !!wallet.data?.premium;
   const likes = useReceivedLikes(premium);
@@ -134,12 +134,12 @@ export default function LikesScreen() {
         wallet.isError ? (
           <LoadFailed onRetry={() => wallet.refetch()} retrying={wallet.isFetching} />
         ) : (
-          <ActivityIndicator color={colors.brand} />
+          <PersonCardsSkeleton />
         )
       ) : !premium ? (
         <FreeMemberGuide />
       ) : likes.isPending ? (
-        <ActivityIndicator color={colors.brand} />
+        <PersonCardsSkeleton />
       ) : !likes.data ? (
         <LoadFailed onRetry={() => likes.refetch()} retrying={likes.isFetching} />
       ) : likes.data.length === 0 ? (

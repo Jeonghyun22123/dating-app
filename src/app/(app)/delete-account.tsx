@@ -1,9 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { ErrorText, Screen } from '@/components/ui/screen';
+import { SectionTitle } from '@/components/ui/section-title';
+import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { deleteAccount } from '@/lib/auth';
 
@@ -49,14 +51,16 @@ export default function DeleteAccountScreen() {
         </>
       }>
       <View className="gap-3 rounded-2xl border border-line bg-card p-4">
-        <Text className="text-base font-semibold text-fg">바로 삭제되는 정보</Text>
+        <SectionTitle>바로 삭제되는 정보</SectionTitle>
         <Text className="text-base leading-6 text-muted">
           프로필, 사진, 만남 조건, 관심·시그널 기록, 매칭과 모든 대화, 남은 시그널
         </Text>
-        <Text className="mt-2 text-base font-semibold text-fg">보관되는 정보</Text>
+        <View className="mt-2">
+          <SectionTitle>보관되는 정보</SectionTitle>
+        </View>
         <Text className="text-base leading-6 text-muted">
-          다른 회원이 나를 신고한 기록과 내가 접수한 신고는 분쟁 해결과 악용 방지를 위해 남아요. 이름은 "탈퇴한
-          사용자"로 표시돼요.
+          다른 회원이 나를 신고한 기록과 내가 접수한 신고는 분쟁 해결과 악용 방지를 위해 남아요. 이름은
+          "탈퇴한 사용자"로 표시돼요.
         </Text>
       </View>
       <TextField

@@ -1,9 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { SectionTitle } from '@/components/ui/section-title';
+import { RowsSkeleton } from '@/components/ui/skeleton';
+import { Text } from '@/components/ui/text';
 import { supabase } from '@/lib/supabase';
 import { useThemeColors } from '@/theme/theme-view';
 
@@ -51,9 +54,9 @@ export function TrustCard({ userId }: { userId: string }) {
   if (!data || typeof data.score !== 'number' || !Array.isArray(data.items)) {
     return (
       <Card className="gap-4 p-4">
-        <Text className="text-sm font-semibold text-muted">신뢰 점수</Text>
+        <SectionTitle>신뢰 점수</SectionTitle>
         {isPending ? (
-          <ActivityIndicator color={colors.brand} />
+          <RowsSkeleton rows={5} />
         ) : (
           <>
             <Text className="text-base leading-6 text-muted">
@@ -70,7 +73,7 @@ export function TrustCard({ userId }: { userId: string }) {
     <Card className="gap-4 p-4">
       <View className="flex-row items-end justify-between">
         <View className="gap-1">
-          <Text className="text-sm font-semibold text-muted">신뢰 점수</Text>
+          <SectionTitle>신뢰 점수</SectionTitle>
           <View className="flex-row items-baseline gap-1">
             <Text
               accessibilityLabel={`신뢰 점수 ${data.score.toFixed(1)}점`}

@@ -1,17 +1,17 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
+import { PersonCardsSkeleton } from '@/components/ui/skeleton';
+import { Text } from '@/components/ui/text';
 import { useReceivedSignals } from '@/features/signals/api';
 import { SignalCard } from '@/features/signals/received-signals';
 import { useAuthStore } from '@/stores/auth-store';
-import { useThemeColors } from '@/theme/theme-view';
 
 /** 받은 시그널 모두 보기 (채팅 탭에는 맨 위 하나만 보여줍니다) */
 export default function SignalsScreen() {
   const router = useRouter();
-  const colors = useThemeColors();
   const myId = useAuthStore((s) => s.session?.user.id);
   const signals = useReceivedSignals();
   const back = () => (router.canGoBack() ? router.back() : router.replace('/matches'));
@@ -41,7 +41,7 @@ export default function SignalsScreen() {
           />
         </View>
       ) : (
-        <ActivityIndicator color={colors.brand} />
+        <PersonCardsSkeleton />
       )}
     </Screen>
   );

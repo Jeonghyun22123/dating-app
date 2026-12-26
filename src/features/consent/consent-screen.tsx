@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { ErrorText, Screen } from '@/components/ui/screen';
+import { Text } from '@/components/ui/text';
 import { signOut } from '@/lib/auth';
 import { useThemeColors } from '@/theme/theme-view';
 
@@ -123,7 +124,8 @@ export function ConsentScreen({ userId, status }: { userId: string; status: Cons
       </View>
 
       <Text className="text-sm leading-5 text-subtle">
-        만 19세 이상만 이용할 수 있어요. 선택 항목은 동의하지 않아도 이용할 수 있고, 설정에서 언제든 바꿀 수 있어요.
+        만 19세 이상만 이용할 수 있어요. 선택 항목은 동의하지 않아도 이용할 수 있고, 설정에서 언제든 바꿀 수
+        있어요.
       </Text>
     </Screen>
   );

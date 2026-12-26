@@ -1,18 +1,19 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CARD } from '@/components/ui/card';
 import { Illustration } from '@/components/ui/illustration';
 import { Screen } from '@/components/ui/screen';
+import { ChatListSkeleton } from '@/components/ui/skeleton';
+import { Text } from '@/components/ui/text';
 import { formatTime, useMatches, type MatchSummary } from '@/features/chat/api';
 import { useReceivedSignals } from '@/features/signals/api';
 import { ReceivedSignals } from '@/features/signals/received-signals';
 import { LikesTeaser } from '@/features/likes/likes-teaser';
 import { useAuthStore } from '@/stores/auth-store';
-import { useThemeColors } from '@/theme/theme-view';
 
 function MatchRow({ match, myId, onPress }: { match: MatchSummary; myId?: string; onPress: () => void }) {
   const preview = !match.is_active
@@ -55,7 +56,6 @@ function MatchRow({ match, myId, onPress }: { match: MatchSummary; myId?: string
 }
 
 export default function MatchesScreen() {
-  const colors = useThemeColors();
   const router = useRouter();
   const myId = useAuthStore((s) => s.session?.user.id);
   const matches = useMatches();
@@ -95,9 +95,7 @@ export default function MatchesScreen() {
         </Card>
       ) : null}
       {matches.isPending ? (
-        <View className="items-center py-24">
-          <ActivityIndicator size="large" color={colors.brand} />
-        </View>
+        <ChatListSkeleton />
       ) : matches.isError ? (
         <View className="gap-4 py-16">
           <Text className="text-center text-base text-muted">

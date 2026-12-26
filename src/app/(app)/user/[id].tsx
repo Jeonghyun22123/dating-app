@@ -1,9 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
+import { ProfileSkeleton } from '@/components/ui/skeleton';
+import { Text } from '@/components/ui/text';
 import { IconButton } from '@/components/ui/top-bar';
 import { useMyProfile } from '@/features/profile/api';
 import { PURPOSES } from '@/features/profile/constants';
@@ -31,22 +33,20 @@ export default function MemberProfileScreen() {
   if (!profile) {
     return (
       <Screen onBack={goBack}>
-        <View className="items-center gap-4 py-24">
-          {member.isPending ? (
-            <ActivityIndicator size="large" color={colors.brand} />
-          ) : (
-            <>
-              <Text className="text-center text-base leading-6 text-muted">
-                {member.isError
-                  ? '프로필을 불러오지 못했어요.'
-                  : '프로필을 볼 수 없어요.\n매칭이 해제됐거나 더 이상 볼 수 없는 회원이에요.'}
-              </Text>
-              {member.isError ? (
-                <Button title="다시 시도" variant="secondary" onPress={() => member.refetch()} />
-              ) : null}
-            </>
-          )}
-        </View>
+        {member.isPending ? (
+          <ProfileSkeleton />
+        ) : (
+          <View className="items-center gap-4 py-24">
+            <Text className="text-center text-base leading-6 text-muted">
+              {member.isError
+                ? '프로필을 불러오지 못했어요.'
+                : '프로필을 볼 수 없어요.\n매칭이 해제됐거나 더 이상 볼 수 없는 회원이에요.'}
+            </Text>
+            {member.isError ? (
+              <Button title="다시 시도" variant="secondary" onPress={() => member.refetch()} />
+            ) : null}
+          </View>
+        )}
       </Screen>
     );
   }
@@ -77,7 +77,7 @@ export default function MemberProfileScreen() {
               ? 'verified'
               : null
         }
-        subtitle={[profile.neighborhood_name, purpose].filter(Boolean).join(' · ')}
+        subtitle={[profile.neighborhood_name, purpose].filter(Boolean).join('\n')}
         bio={profile.bio}
         hobbies={profile.hobbies}
         sharedHobbies={me?.hobbies}

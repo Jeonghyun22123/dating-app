@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
 import { ErrorText, Screen } from '@/components/ui/screen';
+import { SectionTitle } from '@/components/ui/section-title';
 import { SelectCard } from '@/components/ui/select-card';
+import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { defaultPreferences } from '@/features/preferences/api';
 import { PreferencesForm } from '@/features/preferences/preferences-form';
 import { createProfile, refreshMyProfile } from '@/features/profile/api';
-import { HOBBY_TAGS, LIMITS, PURPOSES } from '@/features/profile/constants';
+import { LIMITS, PURPOSES } from '@/features/profile/constants';
+import { HobbyPicker } from '@/features/profile/hobby-picker';
 import { AnalyticsEvent, track } from '@/lib/analytics';
 import { useOnboardingStore } from '@/stores/onboarding-store';
 import type { Purpose } from '@/types/db';
@@ -82,6 +84,7 @@ export function ProfileStep({ userId, progress }: { userId: string; progress: st
         </>
       }>
       <TextField
+        section
         label="닉네임"
         value={nickname}
         onChangeText={setNickname}
@@ -90,7 +93,7 @@ export function ProfileStep({ userId, progress }: { userId: string; progress: st
       />
 
       <View className="gap-2">
-        <Text className="text-sm font-medium text-muted">만남 목적</Text>
+        <SectionTitle>만남 목적</SectionTitle>
         {PURPOSES.map((item) => (
           <SelectCard
             key={item.value}
@@ -104,27 +107,10 @@ export function ProfileStep({ userId, progress }: { userId: string; progress: st
 
       <MbtiPicker value={mbti} onChange={setMbti} />
 
-      <View className="gap-2">
-        <Text className="text-sm font-medium text-muted">
-          취미 ({hobbies.length}/{LIMITS.hobbiesMax})
-        </Text>
-        <View className="flex-row flex-wrap gap-2">
-          {HOBBY_TAGS.map((tag) => {
-            const selected = hobbies.includes(tag);
-            return (
-              <Chip
-                key={tag}
-                label={tag}
-                selected={selected}
-                disabled={!selected && hobbies.length >= LIMITS.hobbiesMax}
-                onPress={() => toggleHobby(tag)}
-              />
-            );
-          })}
-        </View>
-      </View>
+      <HobbyPicker value={hobbies} onToggle={toggleHobby} />
 
       <TextField
+        section
         label="자기소개 (선택)"
         value={bio}
         onChangeText={setBio}
@@ -136,7 +122,7 @@ export function ProfileStep({ userId, progress }: { userId: string; progress: st
 
       <View className="gap-4 border-t border-line pt-6">
         <View className="gap-1">
-          <Text className="text-xl font-bold text-fg">만나고 싶은 사람</Text>
+          <SectionTitle>만나고 싶은 사람</SectionTitle>
           <Text className="text-sm text-muted">나중에 설정에서 언제든 바꿀 수 있어요.</Text>
         </View>
         <PreferencesForm value={prefs} onChange={setPrefs} />

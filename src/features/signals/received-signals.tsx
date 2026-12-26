@@ -1,11 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { SectionTitle } from '@/components/ui/section-title';
+import { Text } from '@/components/ui/text';
 import { formatTime } from '@/features/chat/api';
 import { SafetySheet } from '@/features/safety/safety-sheet';
 import { useThemeColors } from '@/theme/theme-view';
@@ -105,7 +107,7 @@ export function ReceivedSignals({ signals, myId }: { signals: ReceivedSignal[]; 
   return (
     <View className="gap-2">
       <View className="min-h-11 flex-row items-center justify-between">
-        <Text className="text-lg font-bold text-fg">받은 시그널 {signals.length}</Text>
+        <SectionTitle>{`받은 시그널 ${signals.length}`}</SectionTitle>
         {signals.length > 1 ? (
           <Pressable
             accessibilityRole="button"

@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Modal, Pressable, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
+import { RowsSkeleton } from '@/components/ui/skeleton';
+import { Text } from '@/components/ui/text';
 import { IconButton } from '@/components/ui/top-bar';
 import { ThemeView, useThemeColors } from '@/theme/theme-view';
 
@@ -151,7 +153,7 @@ export function RegionPicker({ visible, onClose, onSelect }: Props) {
             </View>
 
             {regions.isPending ? (
-              <ActivityIndicator className="mt-10" color={colors.brand} />
+              <RowsSkeleton rows={8} />
             ) : regions.isError ? (
               <View className="mt-10 gap-4">
                 <Text className="text-center text-base text-muted">동네 목록을 불러오지 못했어요.</Text>

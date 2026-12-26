@@ -1,9 +1,10 @@
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { SelectCard } from '@/components/ui/select-card';
+import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { ThemeView } from '@/theme/theme-view';
 

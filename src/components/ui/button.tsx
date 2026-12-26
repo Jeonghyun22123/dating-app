@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, Text } from 'react-native';
+import { ActivityIndicator, Pressable } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { useThemeColors } from '@/theme/theme-view';
 
 type Props = {
@@ -39,7 +40,7 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled 
       {loading ? (
         <ActivityIndicator color={spinner[variant]} />
       ) : (
-        <Text className={`text-base font-semibold ${label[variant]}`}>{title}</Text>
+        <Text className={`text-center text-base font-semibold ${label[variant]}`}>{title}</Text>
       )}
     </Pressable>
   );

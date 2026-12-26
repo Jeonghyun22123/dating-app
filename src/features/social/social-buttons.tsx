@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import {
   PROVIDER_LABEL,
@@ -10,6 +10,7 @@ import {
   useEnabledProviders,
   type SocialProvider,
 } from './api';
+import { Text } from '@/components/ui/text';
 import { GoogleLogo } from './google-logo';
 
 /**

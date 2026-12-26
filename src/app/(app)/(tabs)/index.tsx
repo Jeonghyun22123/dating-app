@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
@@ -18,6 +18,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Illustration } from '@/components/ui/illustration';
+import { DeckSkeleton } from '@/components/ui/skeleton';
+import { Text } from '@/components/ui/text';
 import { refreshDiscover, swipeProfile, useDiscover, type DiscoverProfile } from '@/features/discover/api';
 import { DeckCard, type DeckAction } from '@/features/discover/deck-card';
 import { photoSource } from '@/features/photos/api';
@@ -380,7 +382,7 @@ function OutOfSwipes({ resetsAt, onShowLikes }: { resetsAt: string | null; onSho
   return (
     <View className="flex-1 items-center justify-center gap-5 px-6">
       <Illustration name="map" width={260} />
-      <Text className="text-center text-xl font-bold text-fg">오늘의 둘러보기를 모두 사용했어요</Text>
+      <Text className="text-center text-xl font-bold text-fg">오늘의 둘러보기를{'\n'}모두 사용했어요</Text>
       <Text className="text-center text-base leading-6 text-muted">
         {resetsAt
           ? `${formatRemaining(resetsAt)} 뒤(밤 12시)에 다시 채워져요. `
@@ -406,7 +408,6 @@ function OutOfSwipes({ resetsAt, onShowLikes }: { resetsAt: string | null; onSho
 type Handled = Record<string, 'pending' | number>;
 
 export default function DiscoverScreen() {
-  const colors = useThemeColors();
   const router = useRouter();
   const { data: me } = useMyProfile();
   const discover = useDiscover();
@@ -546,11 +547,11 @@ export default function DiscoverScreen() {
               );
             })}
           </View>
+        ) : discover.isPending ? (
+          <DeckSkeleton />
         ) : (
           <View className="flex-1 items-center justify-center gap-5 px-6">
-            {discover.isPending ? (
-              <ActivityIndicator size="large" color={colors.brand} />
-            ) : discover.isError ? (
+            {discover.isError ? (
               <>
                 <Text className="text-center text-base text-muted">추천을 불러오지 못했어요.</Text>
                 <View className="w-full">
@@ -561,7 +562,7 @@ export default function DiscoverScreen() {
               <>
                 <Illustration name="map" width={260} />
                 <Text className="text-center text-xl font-bold text-fg">
-                  조건에 맞는 새로운 사람을 모두 봤어요
+                  조건에 맞는 새로운 사람을{'\n'}모두 봤어요
                 </Text>
                 <Text className="text-center text-base leading-6 text-muted">
                   만남 조건의 거리나 나이 범위를 넓히거나, 잠시 후 다시 확인해 보세요.

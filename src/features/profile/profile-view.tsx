@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useState, type ComponentProps } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
+import { Text } from '@/components/ui/text';
 import { photoSource } from '@/features/photos/api';
 import { PhotoViewer } from '@/features/photos/photo-viewer';
 import { useThemeColors } from '@/theme/theme-view';

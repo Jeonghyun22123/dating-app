@@ -1,11 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { CARD } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
+import { ProfileSkeleton } from '@/components/ui/skeleton';
+import { Text } from '@/components/ui/text';
 import { TitleLine } from '@/components/ui/title-line';
 import { IconButton } from '@/components/ui/top-bar';
 import { calculateAge } from '@/features/identity/adult-verification';
@@ -48,9 +50,7 @@ export default function MyProfileScreen() {
     return (
       <Screen title="내 프로필">
         {myProfile.isPending ? (
-          <View className="items-center py-24">
-            <ActivityIndicator size="large" color={colors.brand} />
-          </View>
+          <ProfileSkeleton />
         ) : (
           <View className="gap-4 py-16">
             <Text className="text-center text-base leading-6 text-muted">
@@ -111,7 +111,7 @@ export default function MyProfileScreen() {
               ? 'verified'
               : profile.verification_status
         }
-        subtitle={`${profile.neighborhood_name} · ${purpose}`}
+        subtitle={`${profile.neighborhood_name}\n${purpose}`}
         bio={profile.bio}
         hobbies={profile.hobbies}
         action={{ label: '프로필 수정', icon: 'create-outline', onPress: () => router.push('/edit-profile') }}

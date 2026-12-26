@@ -1,5 +1,6 @@
 import { type Href, useRouter } from 'expo-router';
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
+import { Text } from '@/components/ui/text';
 
 type Props = {
   /** 앞에 붙는 안내 문장 (예: "아직 계정이 없나요?") */

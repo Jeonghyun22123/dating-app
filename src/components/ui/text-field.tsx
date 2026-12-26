@@ -1,17 +1,27 @@
-import { Text, TextInput, type TextInputProps, View } from 'react-native';
+import { TextInput, type TextInputProps, View } from 'react-native';
+import { SectionTitle } from '@/components/ui/section-title';
+import { Text } from '@/components/ui/text';
 import { useThemeColors } from '@/theme/theme-view';
 
 type Props = TextInputProps & {
   label?: string;
   error?: string | null;
   hint?: string;
+  /** 이름표를 구역 제목(18)으로 보여줍니다. 여러 구역이 이어지는 긴 입력 화면에서 씁니다 */
+  section?: boolean;
 };
 
-export function TextField({ label, error, hint, multiline, ...props }: Props) {
+export function TextField({ label, error, hint, section, multiline, ...props }: Props) {
   const colors = useThemeColors();
   return (
     <View className="gap-2">
-      {label ? <Text className="text-sm font-medium text-muted">{label}</Text> : null}
+      {label ? (
+        section ? (
+          <SectionTitle>{label}</SectionTitle>
+        ) : (
+          <Text className="text-sm font-medium text-muted">{label}</Text>
+        )
+      ) : null}
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={colors.subtle}

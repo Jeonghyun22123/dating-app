@@ -2,12 +2,13 @@ import '../global.css';
 
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Platform, Text } from 'react-native';
+import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { Button } from '@/components/ui/button';
 import { LoadingScreen, Screen } from '@/components/ui/screen';
+import { Text } from '@/components/ui/text';
 import { NewPasswordScreen } from '@/features/account/password-form';
 import { useConsentStatus } from '@/features/consent/api';
 import { useMyProfile } from '@/features/profile/api';

@@ -1,6 +1,8 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { SectionTitle } from '@/components/ui/section-title';
 import { SelectCard } from '@/components/ui/select-card';
+import { Text } from '@/components/ui/text';
 
 /** MBTI 4가지 축. 각 축에서 하나씩 고르면 유형(예: ENFP)이 됩니다. */
 const AXES: [string, string, string, string][] = [
@@ -29,7 +31,7 @@ export function MbtiPicker({ value, onChange }: { value: MbtiDraft; onChange: (n
   return (
     <View className="gap-2">
       <View className="flex-row items-center justify-between">
-        <Text className="text-sm font-medium text-muted">MBTI (선택)</Text>
+        <SectionTitle>MBTI (선택)</SectionTitle>
         <Text accessibilityLabel={`MBTI ${result ?? '없음'}`} className="text-base font-bold text-brand-600">
           {result ?? (result === null ? '선택 안 함' : value.map((l) => l ?? '·').join(''))}
         </Text>

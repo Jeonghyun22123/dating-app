@@ -1,7 +1,8 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { RangeSlider } from '@/components/ui/range-slider';
 import { SelectCard } from '@/components/ui/select-card';
+import { Text } from '@/components/ui/text';
 
 import { formatAgeRange, GENDER_CHOICES, PREF_LIMITS, type MatchPreferences } from './api';
 

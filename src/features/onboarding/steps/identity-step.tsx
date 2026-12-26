@@ -1,9 +1,10 @@
 import { type ComponentRef, useRef, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { ErrorText, Screen } from '@/components/ui/screen';
 import { SelectCard } from '@/components/ui/select-card';
+import { Text } from '@/components/ui/text';
 import { validateIdentity } from '@/features/identity/adult-verification';
 import { selfDeclaredIdentity } from '@/features/identity/identity-provider';
 import { signOut } from '@/lib/auth';
