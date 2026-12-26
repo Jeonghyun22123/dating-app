@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { type DimensionValue, View } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -142,18 +142,43 @@ export function DeckSkeleton() {
   );
 }
 
-/** 채팅방 말풍선. 최근 대화가 아래에 있으므로 아래에서부터 채웁니다 */
+/** 이보다 빨리 불러오면 채팅방 틀을 아예 보여주지 않습니다 (ms) */
+const MESSAGES_DELAY = 400;
+
+/**
+ * 채팅방 말풍선. 실제 대화처럼 맨 아래에서부터 채우고, 상대 말풍선은 사진·이름 자리를 둡니다.
+ * 대화마다 말풍선 수와 길이가 달라 틀과 똑같을 수 없으므로, 오래 걸릴 때만 보여줍니다.
+ */
 export function MessagesSkeleton() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(true), MESSAGES_DELAY);
+    return () => clearTimeout(timer);
+  }, []);
+  if (!visible) return <View className="flex-1" />;
+
+  const mine = (width: DimensionValue) => (
+    <View style={{ width }} className="mb-3 h-11 self-end rounded-2xl bg-line" />
+  );
+  const theirs = (width: DimensionValue) => (
+    <View className="mb-3 flex-row gap-2">
+      <Circle size={36} />
+      <View className="flex-1 gap-1">
+        <View className="h-5 justify-center">
+          <Line width={40} height={10} />
+        </View>
+        <View style={{ width }} className="h-11 rounded-2xl bg-line" />
+      </View>
+    </View>
+  );
   return (
     <Loading fill>
-      <View className="flex-1 justify-end gap-3 px-4 py-3">
-        {(['55%', '40%', '65%', '35%', '50%'] as const).map((width, i) => (
-          <View
-            key={i}
-            style={{ width }}
-            className={`h-11 rounded-2xl bg-line ${i % 2 ? 'self-end' : 'self-start'}`}
-          />
-        ))}
+      <View className="flex-1 justify-end overflow-hidden px-4 py-3">
+        {theirs('55%')}
+        {mine('45%')}
+        {theirs('70%')}
+        {mine('35%')}
+        {theirs('60%')}
       </View>
     </Loading>
   );

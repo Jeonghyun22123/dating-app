@@ -118,6 +118,18 @@ export function useMessages(matchId: string) {
   });
 }
 
+/**
+ * 채팅방에 들어가기 전에 대화를 미리 받아 둡니다. 들어가면 기다림 없이 바로 보이고,
+ * 들어간 뒤에는 useMessages 가 최신 내용을 다시 받아옵니다. 읽음 처리는 하지 않습니다.
+ */
+export function prefetchMessages(matchId: string) {
+  return queryClient.prefetchQuery({
+    queryKey: messagesKey(matchId),
+    queryFn: () => fetchMessages(matchId),
+    staleTime: 60_000,
+  });
+}
+
 function addToCache(message: Message) {
   queryClient.setQueryData<Message[]>(messagesKey(message.match_id), (current = []) =>
     current.some((item) => item.id === message.id) ? current : [message, ...current],

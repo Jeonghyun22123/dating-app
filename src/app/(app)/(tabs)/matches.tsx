@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
@@ -9,11 +9,14 @@ import { Illustration } from '@/components/ui/illustration';
 import { Screen } from '@/components/ui/screen';
 import { ChatListSkeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
-import { formatTime, useMatches, type MatchSummary } from '@/features/chat/api';
+import { formatTime, prefetchMessages, useMatches, type MatchSummary } from '@/features/chat/api';
 import { useReceivedSignals } from '@/features/signals/api';
 import { ReceivedSignals } from '@/features/signals/received-signals';
 import { LikesTeaser } from '@/features/likes/likes-teaser';
 import { useAuthStore } from '@/stores/auth-store';
+
+/** 대화를 미리 받아 둘 채팅방 수 (목록 위쪽부터) */
+const PREFETCH_ROOMS = 5;
 
 function MatchRow({ match, myId, onPress }: { match: MatchSummary; myId?: string; onPress: () => void }) {
   const preview = !match.is_active
@@ -28,6 +31,7 @@ function MatchRow({ match, myId, onPress }: { match: MatchSummary; myId?: string
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${match.nickname}님과의 대화`}
+      onPressIn={() => prefetchMessages(match.match_id)}
       onPress={onPress}
       className={`flex-row items-center gap-3 p-3 active:bg-field ${CARD}`}>
       <Avatar url={match.photoUrl} name={match.nickname} />
@@ -72,6 +76,15 @@ export default function MatchesScreen() {
       refetchSignals();
     }, [refetch, refetchSignals]),
   );
+
+  // 자주 여는 위쪽 채팅방의 대화를 미리 받아, 들어갔을 때 바로 보이게 합니다.
+  const firstRooms = (matches.data ?? [])
+    .slice(0, PREFETCH_ROOMS)
+    .map((match) => match.match_id)
+    .join();
+  useEffect(() => {
+    if (firstRooms) firstRooms.split(',').forEach(prefetchMessages);
+  }, [firstRooms]);
 
   return (
     <Screen title="채팅">
