@@ -9,7 +9,8 @@ import { useReceivedLikesCount } from './api';
 
 /**
  * 채팅 탭 위쪽의 "나에게 관심을 보낸 사람" 카드.
- * 무료 회원: 인원수와 흐린 자리만 (누구인지는 서버가 보내지 않음) / 프리미엄 회원: 눌러서 명단 보기
+ * 누르면 받은 관심 화면으로 갑니다. 프리미엄 회원은 명단을, 무료 회원은 인원수와 둘러보기 안내를 봅니다
+ * (무료 회원에게는 누구인지를 서버가 보내지 않음).
  */
 export function LikesTeaser() {
   const router = useRouter();
@@ -23,7 +24,6 @@ export function LikesTeaser() {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`나에게 관심을 보낸 사람 ${count}명`}
-      disabled={!premium}
       onPress={() => router.push('/likes')}
       className="gap-3 rounded-2xl border border-brand-300 bg-card p-4 active:bg-field">
       <View className="flex-row items-center gap-3">
@@ -42,16 +42,11 @@ export function LikesTeaser() {
           <Text className="text-sm text-muted">
             {premium
               ? '눌러서 누구인지 확인하고 바로 연결해 보세요.'
-              : '둘러보기에서 만나면 서로 연결될 수 있어요.'}
+              : '눌러서 연결되는 방법을 확인해 보세요.'}
           </Text>
         </View>
-        {premium ? <Ionicons name="chevron-forward" size={20} color={colors.subtle} /> : null}
+        <Ionicons name="chevron-forward" size={20} color={colors.subtle} />
       </View>
-      {!premium ? (
-        <Text className="text-sm leading-5 text-subtle">
-          프리미엄 회원은 관심을 보낸 사람을 바로 확인할 수 있어요 (준비 중).
-        </Text>
-      ) : null}
     </Pressable>
   );
 }
