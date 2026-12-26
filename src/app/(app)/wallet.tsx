@@ -38,7 +38,15 @@ export default function WalletScreen() {
     return (
       <Screen title="하트" onBack={back}>
         {wallet.isError ? (
-          <Text className="text-base text-muted">불러오지 못했어요. 잠시 후 다시 시도해 주세요.</Text>
+          <View className="gap-4 py-16">
+            <Text className="text-center text-base text-muted">하트 정보를 불러오지 못했어요.</Text>
+            <Button
+              title="다시 시도"
+              variant="secondary"
+              onPress={() => wallet.refetch()}
+              loading={wallet.isFetching}
+            />
+          </View>
         ) : (
           <ActivityIndicator color={colors.brand} />
         )}

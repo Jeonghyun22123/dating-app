@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
-import { Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
+import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useThemeColors } from '@/theme/theme-view';
 
@@ -44,9 +45,25 @@ export function useTrustBreakdown(userId: string | undefined) {
  */
 export function TrustCard({ userId }: { userId: string }) {
   const colors = useThemeColors();
-  const { data } = useTrustBreakdown(userId);
-  // 점수를 불러오지 못했거나 형식이 예상과 다르면 카드를 그리지 않습니다 (프로필 화면은 그대로 보이도록).
-  if (!data || typeof data.score !== 'number' || !Array.isArray(data.items)) return null;
+  const { data, isPending, isFetching, refetch } = useTrustBreakdown(userId);
+  // 점수를 불러오지 못했거나 형식이 예상과 다르면 카드 안에서만 알립니다 (프로필 화면은 그대로 보이도록).
+  if (!data || typeof data.score !== 'number' || !Array.isArray(data.items)) {
+    return (
+      <View className="gap-4 rounded-3xl bg-card p-5">
+        <Text className="text-sm font-semibold text-muted">신뢰 점수</Text>
+        {isPending ? (
+          <ActivityIndicator color={colors.brand} />
+        ) : (
+          <>
+            <Text className="text-base leading-6 text-muted">
+              신뢰 점수를 불러오지 못했어요. 점수와 배지는 그대로 유지돼요.
+            </Text>
+            <Button title="다시 시도" variant="secondary" onPress={() => refetch()} loading={isFetching} />
+          </>
+        )}
+      </View>
+    );
+  }
 
   return (
     <View className="gap-4 rounded-3xl bg-card p-5">

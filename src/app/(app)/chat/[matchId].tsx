@@ -262,7 +262,8 @@ export default function ChatScreen() {
   const router = useRouter();
   const { matchId } = useLocalSearchParams<{ matchId: string }>();
   const myId = useAuthStore((s) => s.session?.user.id);
-  const { data: matches, isPending: matchesPending } = useMatches();
+  const matchList = useMatches();
+  const { data: matches, isPending: matchesPending } = matchList;
   const match = matches?.find((item) => item.match_id === matchId);
   const messages = useMessages(matchId);
   const listRef = useRef<FlatList<Row>>(null);
@@ -279,7 +280,8 @@ export default function ChatScreen() {
   const canLoadOlder = !noOlder && (messages.data?.length ?? 0) >= MESSAGE_PAGE;
 
   useChatRealtime(matchId, myId);
-  useDragToDismissKeyboard(listRef, !messages.isPending);
+  // 처음에 실패했다가 다시 시도로 목록이 나타난 경우에도 연결되도록 데이터가 있는지로 판단합니다.
+  useDragToDismissKeyboard(listRef, !!messages.data);
   useMarkAppReady(!matchesPending && !messages.isPending);
 
   // 채팅방에 들어오면 받은 메시지를 읽음 처리합니다.
@@ -351,6 +353,27 @@ export default function ChatScreen() {
     }
   }
 
+  // 채팅 목록 자체를 받지 못했으면 '없는 대화'가 아니라 불러오기 실패입니다.
+  if (matchList.isError && !matches) {
+    return (
+      <SafeAreaView className="flex-1 items-center justify-center bg-bg">
+        <View className="w-full max-w-md gap-4 px-6">
+          <Text className="text-center text-base text-muted">대화를 불러오지 못했어요.</Text>
+          <Button
+            title="다시 시도"
+            variant="secondary"
+            onPress={() => {
+              matchList.refetch();
+              messages.refetch();
+            }}
+            loading={matchList.isFetching}
+          />
+          <Button title="채팅 목록으로" variant="ghost" onPress={goBack} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   // 목록에 없는 매칭(차단됨, 남의 대화, 잘못된 주소)은 열 수 없습니다.
   if (!matchesPending && !match) {
     return (
@@ -364,6 +387,8 @@ export default function ChatScreen() {
   }
 
   const active = match?.is_active ?? true;
+  // 한 번도 받지 못했을 때만 실패로 봅니다. 이미 받은 대화가 있으면 갱신에 실패해도 그대로 보여줍니다.
+  const loadFailed = messages.isError && !messages.data;
   // 뒤로 가기 옆 숫자: 이 대화를 뺀 다른 대화들에 쌓인 안 읽은 메시지 수
   const otherUnread = (matches ?? [])
     .filter((item) => item.match_id !== matchId)
@@ -429,6 +454,21 @@ export default function ChatScreen() {
             <View className="flex-1 items-center justify-center">
               <ActivityIndicator color={colors.brand} />
             </View>
+          ) : loadFailed ? (
+            <View className="flex-1 justify-center gap-4 px-6">
+              <View className="gap-1">
+                <Text className="text-center text-base font-semibold text-fg">대화를 불러오지 못했어요</Text>
+                <Text className="text-center text-base leading-6 text-muted">
+                  나눈 대화는 지워지지 않았어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.
+                </Text>
+              </View>
+              <Button
+                title="다시 시도"
+                variant="secondary"
+                onPress={() => messages.refetch()}
+                loading={messages.isFetching}
+              />
+            </View>
           ) : (
             <FlatList
               ref={listRef}
@@ -463,7 +503,8 @@ export default function ChatScreen() {
 
           {error ? <Text className="px-4 pb-1 text-sm text-danger">{error}</Text> : null}
 
-          {active ? (
+          {/* 지난 대화를 못 본 채로 보내지 않도록, 불러오기에 실패한 동안에는 입력창을 숨깁니다 */}
+          {loadFailed ? null : active ? (
             <View
               testID="chat-input-bar"
               className="flex-row items-end gap-2 border-t border-line bg-card px-3 py-2">

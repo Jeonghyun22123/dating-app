@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/ui/button';
 import { ThemeView, useThemeColors } from '@/theme/theme-view';
 
 import {
@@ -155,7 +156,15 @@ export function RegionPicker({ visible, onClose, onSelect }: Props) {
             {regions.isPending ? (
               <ActivityIndicator className="mt-10" color={colors.brand} />
             ) : regions.isError ? (
-              <Text className="mt-10 text-center text-base text-muted">동네 목록을 불러오지 못했어요.</Text>
+              <View className="mt-10 gap-4">
+                <Text className="text-center text-base text-muted">동네 목록을 불러오지 못했어요.</Text>
+                <Button
+                  title="다시 시도"
+                  variant="secondary"
+                  onPress={() => regions.refetch()}
+                  loading={regions.isFetching}
+                />
+              </View>
             ) : list.length === 0 ? (
               <Text className="mt-10 text-center text-base leading-6 text-muted">
                 동네 데이터가 아직 준비되지 않았어요.{'\n'}관리자에게 문의해 주세요.

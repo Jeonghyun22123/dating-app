@@ -62,6 +62,7 @@ export default function MatchesScreen() {
   const signals = useReceivedSignals();
   const { refetch: refetchSignals } = signals;
   const received = signals.data ?? [];
+  const signalsFailed = signals.isError && !signals.data;
 
   // 이 탭으로 돌아올 때마다 목록을 새로 받아옵니다 (실시간 연결이 끊겼던 경우 대비).
   useFocusEffect(
@@ -75,14 +76,43 @@ export default function MatchesScreen() {
     <Screen title="채팅">
       <LikesTeaser />
       {myId ? <ReceivedSignals signals={received} myId={myId} /> : null}
+      {/* 채팅 목록도 함께 실패했으면 아래 안내 하나로 합쳐서 보여줍니다 */}
+      {signalsFailed && !matches.isError ? (
+        <View className="gap-3 rounded-2xl border border-line bg-card p-4">
+          <View className="gap-1">
+            <Text className="text-base font-semibold text-fg">받은 시그널을 불러오지 못했어요</Text>
+            <Text className="text-sm leading-5 text-muted">
+              새로 온 시그널이 있을 수 있어요. 다시 시도해 확인해 주세요.
+            </Text>
+          </View>
+          <Button
+            title="다시 시도"
+            variant="secondary"
+            onPress={() => refetchSignals()}
+            loading={signals.isFetching}
+          />
+        </View>
+      ) : null}
       {matches.isPending ? (
         <View className="items-center py-24">
           <ActivityIndicator size="large" color={colors.brand} />
         </View>
       ) : matches.isError ? (
         <View className="gap-4 py-16">
-          <Text className="text-center text-base text-muted">채팅 목록을 불러오지 못했어요.</Text>
-          <Button title="다시 시도" variant="secondary" onPress={() => matches.refetch()} />
+          <Text className="text-center text-base text-muted">
+            {signalsFailed
+              ? '채팅 목록과 받은 시그널을 불러오지 못했어요.'
+              : '채팅 목록을 불러오지 못했어요.'}
+          </Text>
+          <Button
+            title="다시 시도"
+            variant="secondary"
+            onPress={() => {
+              refetch();
+              if (signalsFailed) refetchSignals();
+            }}
+            loading={matches.isFetching}
+          />
         </View>
       ) : matches.data.length === 0 ? (
         // 받은 시그널이 있으면 위에 이미 보여주고 있으므로 빈 화면 안내는 생략합니다.

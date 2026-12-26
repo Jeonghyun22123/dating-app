@@ -91,11 +91,20 @@ function NotificationSection({ userId }: { userId: string }) {
             <ActivityIndicator color={colors.brand} />
           </View>
         ) : prefs.isError ? (
-          <View className="gap-1 px-4 py-4">
-            <Text className="text-base text-fg">알림 설정을 불러오지 못했어요.</Text>
-            <Text className="text-sm leading-5 text-muted">
-              처음이라면 Supabase 에서 supabase_settings.sql 을 실행해야 합니다.
-            </Text>
+          // 개발 참고: DB 에 알림 설정 컬럼이 없을 때도 여기로 옵니다 (supabase_settings.sql 실행 필요).
+          <View className="gap-3 px-4 py-4">
+            <View className="gap-1">
+              <Text className="text-base text-fg">알림 설정을 불러오지 못했어요</Text>
+              <Text className="text-sm leading-5 text-muted">
+                인터넷 연결을 확인한 뒤 다시 시도해 주세요. 저장해 둔 설정은 바뀌지 않았어요.
+              </Text>
+            </View>
+            <Button
+              title="다시 시도"
+              variant="secondary"
+              onPress={() => prefs.refetch()}
+              loading={prefs.isFetching}
+            />
           </View>
         ) : (
           NOTIFICATION_ITEMS.map((item) => (

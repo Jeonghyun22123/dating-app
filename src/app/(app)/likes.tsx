@@ -4,10 +4,16 @@ import { ActivityIndicator, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Illustration } from '@/components/ui/illustration';
 import { Screen } from '@/components/ui/screen';
 import { matchesKey } from '@/features/chat/api';
 import { swipeProfile } from '@/features/discover/api';
-import { dropReceivedLike, useReceivedLikes, type ReceivedLike } from '@/features/likes/api';
+import {
+  dropReceivedLike,
+  useReceivedLikes,
+  useReceivedLikesCount,
+  type ReceivedLike,
+} from '@/features/likes/api';
 import { PURPOSES } from '@/features/profile/constants';
 import { useWallet } from '@/features/wallet/api';
 import { queryClient } from '@/lib/query-client';
@@ -73,23 +79,68 @@ function LikeRow({ like }: { like: ReceivedLike }) {
   );
 }
 
+/** 불러오기 실패 안내와 다시 시도 */
+function LoadFailed({ onRetry, retrying }: { onRetry: () => void; retrying: boolean }) {
+  return (
+    <View className="gap-4 py-16">
+      <Text className="text-center text-base text-muted">받은 관심을 불러오지 못했어요.</Text>
+      <Button title="다시 시도" variant="secondary" onPress={onRetry} loading={retrying} />
+    </View>
+  );
+}
+
+/** 무료 회원: 누구인지는 볼 수 없으므로, 지금 할 수 있는 일(둘러보기)로 안내합니다. */
+function FreeMemberGuide() {
+  const router = useRouter();
+  const { data: count } = useReceivedLikesCount();
+  return (
+    <View className="gap-6">
+      <Illustration name="couple" />
+      <View className="gap-2">
+        <Text className="text-center text-xl font-bold text-fg">
+          {count ? `${count}명이 나에게 관심을 보냈어요` : '둘러보기에서 인연을 찾아보세요'}
+        </Text>
+        <Text className="text-center text-base leading-6 text-muted">
+          {count
+            ? '둘러보기에서 그 사람을 만나 관심을 표현하면 바로 대화가 연결돼요.'
+            : '서로 관심을 표현하면 바로 대화가 연결돼요.'}
+        </Text>
+      </View>
+      <Button title="둘러보기로 가기" onPress={() => router.dismissTo('/')} />
+      <Text className="text-center text-sm leading-5 text-subtle">
+        프리미엄 회원은 관심을 보낸 사람을 여기에서 바로 확인할 수 있어요 (준비 중).
+      </Text>
+    </View>
+  );
+}
+
 /** 받은 관심 명단 (프리미엄 회원 전용) */
 export default function LikesScreen() {
   const router = useRouter();
   const colors = useThemeColors();
-  const { data: wallet } = useWallet();
-  const premium = !!wallet?.premium;
+  const wallet = useWallet();
+  const premium = !!wallet.data?.premium;
   const likes = useReceivedLikes(premium);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/matches'));
 
   return (
-    <Screen title="받은 관심" subtitle="관심 있어요를 누르면 바로 대화가 연결돼요." onBack={back}>
-      {!premium ? (
-        <Text className="text-base text-muted">프리미엄 회원만 볼 수 있어요.</Text>
+    <Screen
+      title="받은 관심"
+      subtitle={premium ? '관심 있어요를 누르면 바로 대화가 연결돼요.' : undefined}
+      onBack={back}>
+      {/* 회원 등급을 확인하기 전에는 무료 회원 안내를 보여주지 않습니다 */}
+      {!wallet.data ? (
+        wallet.isError ? (
+          <LoadFailed onRetry={() => wallet.refetch()} retrying={wallet.isFetching} />
+        ) : (
+          <ActivityIndicator color={colors.brand} />
+        )
+      ) : !premium ? (
+        <FreeMemberGuide />
       ) : likes.isPending ? (
         <ActivityIndicator color={colors.brand} />
-      ) : likes.isError ? (
-        <Text className="text-base text-muted">불러오지 못했어요. 잠시 후 다시 시도해 주세요.</Text>
+      ) : !likes.data ? (
+        <LoadFailed onRetry={() => likes.refetch()} retrying={likes.isFetching} />
       ) : likes.data.length === 0 ? (
         <Text className="text-base text-muted">새로 받은 관심이 없어요.</Text>
       ) : (

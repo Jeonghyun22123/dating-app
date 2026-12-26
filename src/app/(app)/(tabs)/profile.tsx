@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
@@ -23,7 +23,8 @@ import { useThemeColors } from '@/theme/theme-view';
 export default function MyProfileScreen() {
   const router = useRouter();
   const colors = useThemeColors();
-  const { data: profile } = useMyProfile();
+  const myProfile = useMyProfile();
+  const { data: profile } = myProfile;
   // 하트 잔액은 하트 화면과 같은 곳(지갑)에서 읽고, 이 탭으로 돌아올 때마다 새로 받아옵니다.
   // (관리자 지급, 스포트라이트·시그널 사용 등 다른 화면에서 바뀐 값이 바로 보이도록)
   const wallet = useWallet();
@@ -42,7 +43,30 @@ export default function MyProfileScreen() {
   );
   const { data: trust } = useTrustBreakdown(profile?.id);
 
-  if (!profile) return null;
+  if (!profile) {
+    return (
+      <Screen title="내 프로필">
+        {myProfile.isPending ? (
+          <View className="items-center py-24">
+            <ActivityIndicator size="large" color={colors.brand} />
+          </View>
+        ) : (
+          <View className="gap-4 py-16">
+            <Text className="text-center text-base leading-6 text-muted">
+              내 프로필을 불러오지 못했어요.{'\n'}인터넷 연결을 확인한 뒤 다시 시도해 주세요.
+            </Text>
+            <Button
+              title="다시 시도"
+              variant="secondary"
+              onPress={() => myProfile.refetch()}
+              loading={myProfile.isFetching}
+            />
+            <Button title="로그아웃" variant="ghost" onPress={signOut} />
+          </View>
+        )}
+      </Screen>
+    );
+  }
 
   // 다른 사람에게 보이는 사진만 미리 보여줍니다 (pending = 가입 때 올려 검수를 기다리는 사진).
   // 변경 요청 전이거나 검토 중인 새 사진, 반려된 사진은 뺍니다.
