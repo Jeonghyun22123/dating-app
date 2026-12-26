@@ -59,8 +59,13 @@ function Tile({
           accessibilityRole="button"
           accessibilityLabel="대표사진으로 지정"
           onPress={onMakeMain}
-          className="absolute bottom-0 left-0 right-0 bg-black/60 py-1.5 active:bg-black/80">
-          <Text className="text-center text-xs font-semibold text-white">대표로 지정</Text>
+          // 사진을 덜 가리도록 띠(28)는 그대로 두고, 누르는 영역만 위로 44 까지 넓힙니다.
+          className="absolute bottom-0 left-0 right-0 h-11 justify-end">
+          {({ pressed }) => (
+            <View className={`py-1.5 ${pressed ? 'bg-black/80' : 'bg-black/60'}`}>
+              <Text className="text-center text-xs font-semibold text-white">대표로 지정</Text>
+            </View>
+          )}
         </Pressable>
       ) : null}
       {canDelete ? (

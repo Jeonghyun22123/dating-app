@@ -50,8 +50,10 @@ function SignalCard({ signal, myId }: { signal: ReceivedSignal; myId: string }) 
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${signal.nickname}님 신고 또는 차단`}
-          hitSlop={8}
-          onPress={() => setSafetyOpen(true)}>
+          onPress={() => setSafetyOpen(true)}
+          // 아이콘(22) 위치는 그대로 두고 누르는 영역만 44×44 로 넓힙니다.
+          style={{ marginHorizontal: -11 }}
+          className="h-11 w-11 items-center justify-center">
           <Ionicons name="ellipsis-horizontal" size={22} color={colors.muted} />
         </Pressable>
       </View>

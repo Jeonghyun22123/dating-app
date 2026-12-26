@@ -127,7 +127,7 @@ export function ProfileView({
         <Pressable
           accessibilityRole="button"
           onPress={action.onPress}
-          className="flex-row items-center justify-center gap-1.5 rounded-xl bg-field py-2.5 active:opacity-70">
+          className="min-h-11 flex-row items-center justify-center gap-1.5 rounded-xl bg-field py-2.5 active:opacity-70">
           <Ionicons name={action.icon} size={16} color="#a3a3a3" />
           <Text className="text-sm font-semibold text-fg">{action.label}</Text>
         </Pressable>

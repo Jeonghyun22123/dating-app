@@ -534,16 +534,21 @@ export default function ChatScreen() {
                 accessibilityLabel="사진 첨부"
                 disabled={sendingPhoto}
                 onPress={handleAttach}
-                className="h-10 w-10 items-center justify-center rounded-full border border-line bg-field active:opacity-70">
-                <Ionicons name="add" size={24} color={colors.fg} />
+                // 보이는 원은 40, 누르는 영역은 44 입니다 (입력창 높이와 간격은 그대로).
+                className="-m-0.5 h-11 w-11 items-center justify-center active:opacity-70">
+                <View className="h-10 w-10 items-center justify-center rounded-full border border-line bg-field">
+                  <Ionicons name="add" size={24} color={colors.fg} />
+                </View>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="보내기"
                 disabled={!draft.trim() || sending}
                 onPress={handleSend}
-                className={`h-10 w-10 items-center justify-center rounded-full bg-brand-500 ${!draft.trim() || sending ? 'opacity-40' : ''}`}>
-                <Ionicons name="arrow-up" size={20} color="#ffffff" />
+                className={`-m-0.5 h-11 w-11 items-center justify-center ${!draft.trim() || sending ? 'opacity-40' : ''}`}>
+                <View className="h-10 w-10 items-center justify-center rounded-full bg-brand-500">
+                  <Ionicons name="arrow-up" size={20} color="#ffffff" />
+                </View>
               </Pressable>
             </View>
           ) : (
