@@ -40,6 +40,7 @@ export default function DeleteAccountScreen() {
           <ErrorText>{error}</ErrorText>
           <Button
             title="탈퇴하기"
+            variant="danger"
             onPress={handleDelete}
             loading={deleting}
             disabled={typed.trim() !== CONFIRM_WORD}
