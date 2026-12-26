@@ -44,13 +44,13 @@ export function moderationMessage(reason: string | null | undefined): string {
     case 'no_new_photos':
       return '새로 올린 사진이 없어요.';
     case 'signup_review_in_progress':
-      return '가입 심사가 끝난 뒤에 사진을 바꿀 수 있어요.';
+      return '가입 검토가 끝난 뒤에 사진을 바꿀 수 있어요.';
     case 'not_allowed':
       return '지금은 사진을 바꿀 수 없어요.';
     case 'file_missing':
       return '사진 업로드가 완료되지 않았어요. 다시 시도해 주세요.';
     default:
-      return '사진이 검수를 통과하지 못했어요.';
+      return '사진이 검토를 통과하지 못했어요.';
   }
 }
 

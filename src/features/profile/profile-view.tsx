@@ -11,7 +11,7 @@ import { useThemeColors } from '@/theme/theme-view';
 export type ViewPhoto = {
   key: string;
   url: string;
-  /** 아직 검수 중이라 본인에게만 보이는 사진 */ pending?: boolean;
+  /** 아직 검토 중이라 본인에게만 보이는 사진 */ pending?: boolean;
 };
 
 /** 이름 옆 배지. high = 신뢰 높음, verified = 본인 인증, pending/rejected = 셀카 인증 상태(내 프로필에서만 사용) */
@@ -38,9 +38,13 @@ function Badge({ badge }: { badge: ViewBadge }) {
   if (badge) {
     return (
       <View className="flex-row items-center gap-1 rounded-full bg-field px-2 py-0.5">
-        <Ionicons name={badge === 'rejected' ? 'alert-circle' : 'time-outline'} size={12} color="#a3a3a3" />
+        <Ionicons
+          name={badge === 'rejected' ? 'alert-circle' : 'time-outline'}
+          size={12}
+          color={colors.muted}
+        />
         <Text className="text-xs font-semibold text-muted">
-          {badge === 'rejected' ? '셀카 인증 반려' : '셀카 인증 심사 중'}
+          {badge === 'rejected' ? '셀카 인증 반려' : '셀카 인증 검토 중'}
         </Text>
       </View>
     );
@@ -62,6 +66,7 @@ export function ProfileView({
   subtitle,
   bio,
   hobbies,
+  sharedHobbies,
   action,
   emptyText = '추가로 올린 사진이 없어요',
   onEmptyPress,
@@ -76,12 +81,15 @@ export function ProfileView({
   subtitle: string;
   bio?: string | null;
   hobbies: string[];
+  /** 나와 겹치는 취미 (상대 프로필에서만). 초록색으로 보여줍니다 */
+  sharedHobbies?: string[];
   /** 대표 사진 아래 전체 폭 버튼 (예: 프로필 수정) */
   action?: { label: string; icon: ComponentProps<typeof Ionicons>['name']; onPress: () => void };
   /** 추가 사진이 없을 때 보여줄 문구와, 눌렀을 때 동작 */
   emptyText?: string;
   onEmptyPress?: () => void;
 }) {
+  const colors = useThemeColors();
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const extra = photos.slice(1);
 
@@ -115,11 +123,16 @@ export function ProfileView({
 
       {hobbies.length > 0 ? (
         <View className="flex-row flex-wrap gap-1.5">
-          {hobbies.map((hobby) => (
-            <View key={hobby} className="rounded-full bg-leaf-50 px-3 py-1">
-              <Text className="text-sm text-leaf-600">{hobby}</Text>
-            </View>
-          ))}
+          {hobbies.map((hobby) => {
+            const shared = !!sharedHobbies?.includes(hobby);
+            return (
+              <View key={hobby} className={`rounded-full px-3 py-1 ${shared ? 'bg-leaf-50' : 'bg-field'}`}>
+                <Text className={`text-sm ${shared ? 'font-semibold text-leaf-600' : 'text-muted'}`}>
+                  {hobby}
+                </Text>
+              </View>
+            );
+          })}
         </View>
       ) : null}
 
@@ -127,8 +140,8 @@ export function ProfileView({
         <Pressable
           accessibilityRole="button"
           onPress={action.onPress}
-          className="min-h-11 flex-row items-center justify-center gap-1.5 rounded-xl bg-field py-2.5 active:opacity-70">
-          <Ionicons name={action.icon} size={16} color="#a3a3a3" />
+          className="min-h-11 flex-row items-center justify-center gap-1.5 rounded-2xl bg-field py-2.5 active:opacity-70">
+          <Ionicons name={action.icon} size={16} color={colors.muted} />
           <Text className="text-sm font-semibold text-fg">{action.label}</Text>
         </Pressable>
       ) : null}
@@ -142,7 +155,7 @@ export function ProfileView({
                 accessibilityRole="button"
                 accessibilityLabel={`사진 ${i + 2} 크게 보기`}
                 onPress={() => setViewerIndex(i + 1)}
-                className="flex-1 overflow-hidden rounded-lg bg-field">
+                className="flex-1 overflow-hidden rounded-xl bg-field">
                 <Image
                   source={photoSource(photo.url)}
                   transition={150}
@@ -151,7 +164,7 @@ export function ProfileView({
                 />
                 {photo.pending ? (
                   <View className="absolute bottom-0 left-0 right-0 bg-black/60 py-1">
-                    <Text className="text-center text-xs text-white">검수 중</Text>
+                    <Text className="text-center text-xs text-white">검토 중</Text>
                   </View>
                 ) : null}
               </Pressable>

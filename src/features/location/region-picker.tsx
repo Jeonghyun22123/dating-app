@@ -4,6 +4,7 @@ import { ActivityIndicator, FlatList, Modal, Pressable, Text, TextInput, View } 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/top-bar';
 import { ThemeView, useThemeColors } from '@/theme/theme-view';
 
 import {
@@ -102,12 +103,12 @@ export function RegionPicker({ visible, onClose, onSelect }: Props) {
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <ThemeView className="flex-1 bg-bg">
         <SafeAreaView className="flex-1">
-          <View className="w-full max-w-md flex-1 gap-3 self-center px-5 pt-3">
+          <View className="w-full max-w-md flex-1 gap-3 self-center px-6 pt-1">
             <View className="flex-row items-center justify-between">
-              <Text className="text-2xl font-bold text-fg">동네 선택</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel="닫기" hitSlop={10} onPress={onClose}>
-                <Ionicons name="close" size={28} color={colors.fg} />
-              </Pressable>
+              <Text className="text-xl font-bold text-fg">동네 선택</Text>
+              <View className="-mr-2">
+                <IconButton icon="close" label="닫기" size={28} onPress={onClose} />
+              </View>
             </View>
 
             <View className="flex-row items-center gap-2 rounded-2xl bg-field px-4">
@@ -137,15 +138,11 @@ export function RegionPicker({ visible, onClose, onSelect }: Props) {
             </Pressable>
             {error ? <Text className="text-sm text-danger">{error}</Text> : null}
 
-            <View className="flex-row items-center gap-2">
+            <View className="min-h-11 flex-row items-center">
               {!term && sido ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="이전 단계"
-                  hitSlop={8}
-                  onPress={goUp}>
-                  <Ionicons name="chevron-back" size={22} color={colors.fg} />
-                </Pressable>
+                <View className="-ml-3">
+                  <IconButton icon="chevron-back" label="이전 단계" size={22} onPress={goUp} />
+                </View>
               ) : null}
               <Text className="text-sm font-semibold text-muted">
                 {!term && sido ? `${sido}${sigungu ? ` › ${sigungu}` : ''} · ` : ''}

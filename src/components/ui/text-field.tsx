@@ -17,7 +17,7 @@ export function TextField({ label, error, hint, multiline, ...props }: Props) {
         placeholderTextColor={colors.subtle}
         multiline={multiline}
         textAlignVertical={multiline ? 'top' : 'center'}
-        className={`rounded-2xl border bg-card px-4 text-base text-fg ${multiline ? 'min-h-32 py-3' : 'h-14'} ${error ? 'border-red-500' : 'border-line focus:border-brand-500'}`}
+        className={`rounded-2xl border bg-card px-4 text-base text-fg ${multiline ? 'min-h-32 py-3' : 'h-14'} ${error ? 'border-danger' : 'border-line focus:border-brand-500'}`}
         {...props}
       />
       {error ? (

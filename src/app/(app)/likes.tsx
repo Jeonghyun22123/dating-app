@@ -4,6 +4,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Illustration } from '@/components/ui/illustration';
 import { Screen } from '@/components/ui/screen';
 import { matchesKey } from '@/features/chat/api';
@@ -43,7 +44,7 @@ function LikeRow({ like }: { like: ReceivedLike }) {
   }
 
   return (
-    <View className="gap-3 rounded-2xl border border-line bg-card p-4">
+    <Card>
       <View className="flex-row items-center gap-3">
         <Avatar url={like.photoUrl} name={like.nickname} size={52} />
         <View className="flex-1">
@@ -75,7 +76,7 @@ function LikeRow({ like }: { like: ReceivedLike }) {
           />
         </View>
       </View>
-    </View>
+    </Card>
   );
 }
 

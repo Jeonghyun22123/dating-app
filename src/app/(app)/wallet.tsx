@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { ErrorText, Screen } from '@/components/ui/screen';
 import {
   activateSpotlight,
@@ -77,7 +78,7 @@ export default function WalletScreen() {
 
   return (
     <Screen title="하트" onBack={back}>
-      <View className="items-center gap-1 rounded-3xl bg-card p-6">
+      <Card className="items-center gap-1 p-4">
         <View className="flex-row items-center gap-2">
           <Ionicons name="heart" size={28} color={colors.brand} />
           <Text accessibilityLabel={`보유 하트 ${w.balance}개`} className="text-4xl font-bold text-fg">
@@ -93,9 +94,9 @@ export default function WalletScreen() {
             </Text>
           </View>
         ) : null}
-      </View>
+      </Card>
 
-      <View className="gap-3 rounded-3xl bg-card p-5">
+      <Card className="gap-3 p-4">
         <View className="flex-row items-center gap-2">
           <Ionicons name="flash" size={20} color={colors.brand} />
           <Text className="text-lg font-bold text-fg">스포트라이트</Text>
@@ -119,21 +120,21 @@ export default function WalletScreen() {
         {!canSpotlight ? (
           <Text className="text-sm text-subtle">하트가 {w.prices.spotlight - w.balance}개 더 필요해요.</Text>
         ) : null}
-      </View>
+      </Card>
 
-      <View className="gap-2 rounded-3xl bg-card p-5">
+      <Card className="gap-2 p-4">
         <Text className="text-lg font-bold text-fg">하트 충전</Text>
         <Text className="text-base leading-6 text-muted">
           결제는 준비 중이에요. 곧 하트를 구매할 수 있어요.
         </Text>
-      </View>
+      </Card>
 
       <View className="gap-2">
         <Text className="text-sm font-semibold text-muted">사용 내역</Text>
         {w.transactions.length === 0 ? (
           <Text className="text-base text-subtle">아직 내역이 없어요.</Text>
         ) : (
-          <View className="overflow-hidden rounded-2xl border border-line bg-card">
+          <Card className="overflow-hidden">
             {w.transactions.map((t, i) => (
               <View
                 key={`${t.created_at}-${i}`}
@@ -147,7 +148,7 @@ export default function WalletScreen() {
                 </Text>
               </View>
             ))}
-          </View>
+          </Card>
         )}
       </View>
     </Screen>

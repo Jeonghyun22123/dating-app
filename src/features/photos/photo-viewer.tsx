@@ -125,7 +125,7 @@ export function PhotoViewer({
             accessibilityLabel="닫기"
             hitSlop={10}
             onPress={onClose}
-            className="h-10 w-10 items-center justify-center rounded-full bg-white/15">
+            className="h-11 w-11 items-center justify-center rounded-full bg-white/15">
             <Ionicons name="close" size={24} color="#ffffff" />
           </Pressable>
         </View>

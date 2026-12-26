@@ -11,7 +11,7 @@ type Props = {
 };
 
 const container = {
-  primary: 'bg-brand-500 active:bg-brand-600',
+  primary: 'bg-brand-500 active:bg-brand-press',
   secondary: 'border border-line bg-card active:bg-field',
   ghost: 'active:bg-field',
   danger: 'border border-danger bg-danger/10 active:bg-danger/20',

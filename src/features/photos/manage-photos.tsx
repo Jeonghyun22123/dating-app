@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { Dialog } from '@/components/ui/dialog';
 import { ErrorText, Screen } from '@/components/ui/screen';
 import { SelfieStep } from '@/features/onboarding/steps/selfie-step';
 import {
@@ -21,7 +22,7 @@ import {
 } from '@/features/photos/api';
 import { refreshMyProfile, useMyProfile } from '@/features/profile/api';
 import { AnalyticsEvent, track } from '@/lib/analytics';
-import { ThemeView, useThemeColors } from '@/theme/theme-view';
+import { useThemeColors } from '@/theme/theme-view';
 
 function Tile({
   photo,
@@ -40,7 +41,7 @@ function Tile({
   onMakeMain?: () => void;
 }) {
   return (
-    <View className="aspect-square w-[31%] overflow-hidden rounded-2xl bg-field">
+    <View className="aspect-square w-[31%] overflow-hidden rounded-xl bg-field">
       {photo.url ? (
         <Image source={photoSource(photo.url)} transition={150} style={{ flex: 1 }} contentFit="cover" />
       ) : null}
@@ -168,14 +169,14 @@ export function ManagePhotos({ userId, onClose }: { userId: string; onClose: () 
           // 셀카가 아니라 새 사진이 전부 거절된 경우: 사진 화면으로 돌아가 이유를 보여줍니다.
           if (result.status === 'rejected' && result.rejected_photos) {
             setTakingSelfie(false);
-            setError(`새 사진이 검수를 통과하지 못했어요. ${moderationMessage(result.reason)}`);
+            setError(`새 사진이 검토를 통과하지 못했어요. ${moderationMessage(result.reason)}`);
           }
           return result;
         }}
         onDone={(result) => {
           setTakingSelfie(false);
           const dropped = result.rejected_photos
-            ? ` 검수를 통과하지 못한 사진 ${result.rejected_photos}장은 제외했어요.`
+            ? ` 검토를 통과하지 못한 사진 ${result.rejected_photos}장은 제외했어요.`
             : '';
           if (result.status === 'approved') {
             setNotice(`새 사진이 프로필에 반영됐어요.${dropped}`);
@@ -218,7 +219,7 @@ export function ManagePhotos({ userId, onClose }: { userId: string; onClose: () 
       ) : null}
 
       {rejected ? (
-        <View className="gap-2 rounded-2xl border border-red-300 bg-card p-4">
+        <View className="gap-2 rounded-2xl border border-danger bg-card p-4">
           <Text className="text-base font-semibold text-danger">사진 변경 요청이 반려됐어요</Text>
           <Text className="text-sm leading-5 text-fg">
             사유: {profile?.photo_review_note || '검토 기준에 맞지 않아요.'}
@@ -251,7 +252,7 @@ export function ManagePhotos({ userId, onClose }: { userId: string; onClose: () 
               key={photo.id}
               photo={photo}
               main={main}
-              label={approved ? undefined : '검수 대기'}
+              label={approved ? undefined : '검토 중'}
               // 승인된 사진이 1장뿐이면 그 사진은 지울 수 없습니다.
               canDelete={!reviewing && !working && !(approved && approvedCount <= 1)}
               onDelete={() => run(() => deleteProfilePhoto(photo), '사진을 삭제하지 못했어요.')}
@@ -283,7 +284,7 @@ export function ManagePhotos({ userId, onClose }: { userId: string; onClose: () 
             aria-disabled={!canAdd}
             disabled={!canAdd}
             onPress={handleAdd}
-            className={`aspect-square w-[31%] items-center justify-center rounded-2xl border-2 border-dashed border-line bg-card ${signupReview ? 'opacity-50' : ''}`}>
+            className={`aspect-square w-[31%] items-center justify-center rounded-xl border-2 border-dashed border-line bg-card ${signupReview ? 'opacity-50' : ''}`}>
             {uploading ? (
               <ActivityIndicator color={colors.brand} />
             ) : (
@@ -296,7 +297,7 @@ export function ManagePhotos({ userId, onClose }: { userId: string; onClose: () 
       {uploading ? <Text className="text-sm text-muted">사진을 올리는 중이에요…</Text> : null}
       {signupReview ? (
         <Text className="text-sm leading-5 text-muted">
-          가입 심사가 끝난 뒤에 새 사진을 추가할 수 있어요. 대표사진 변경과 삭제는 지금도 할 수 있어요.
+          가입 검토가 끝난 뒤에 새 사진을 추가할 수 있어요. 대표사진 변경과 삭제는 지금도 할 수 있어요.
         </Text>
       ) : drafts.length > 0 && !reviewing ? (
         <Text className="text-sm leading-5 text-muted">
@@ -306,34 +307,25 @@ export function ManagePhotos({ userId, onClose }: { userId: string; onClose: () 
       ) : null}
       {notice ? <Text className="text-sm text-success">{notice}</Text> : null}
 
-      <Modal
-        visible={confirming}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setConfirming(false)}>
-        <ThemeView className="flex-1 items-center justify-center bg-black/60 px-6">
-          <View accessibilityRole="alert" className="w-full max-w-sm gap-4 rounded-3xl bg-card p-6">
-            <Text className="text-xl font-bold text-fg">사진 변경을 요청할까요?</Text>
-            <Text className="text-base leading-6 text-muted">
-              관리자에게 새 사진 {drafts.length}장의 검토를 요청해요. 검토가 끝나면 사진이 바뀌고, 그때까지는
-              지금 사진이 그대로 보여요. 검토 중에는 사진 관리를 사용할 수 없어요.
-            </Text>
-            <Text className="text-sm leading-5 text-muted">
-              본인 확인을 위해 다음 화면에서 셀카를 한 장 찍어요.
-            </Text>
-            <Button
-              title="요청하기"
-              onPress={() => {
-                setConfirming(false);
-                setError(null);
-                setNotice(null);
-                setTakingSelfie(true);
-              }}
-            />
-            <Button title="취소" variant="secondary" onPress={() => setConfirming(false)} />
-          </View>
-        </ThemeView>
-      </Modal>
+      <Dialog visible={confirming} onClose={() => setConfirming(false)} title="사진 변경을 요청할까요?">
+        <Text className="text-base leading-6 text-muted">
+          관리자에게 새 사진 {drafts.length}장의 검토를 요청해요. 검토가 끝나면 사진이 바뀌고, 그때까지는 지금
+          사진이 그대로 보여요. 검토 중에는 사진 관리를 사용할 수 없어요.
+        </Text>
+        <Text className="text-sm leading-5 text-muted">
+          본인 확인을 위해 다음 화면에서 셀카를 한 장 찍어요.
+        </Text>
+        <Button
+          title="요청하기"
+          onPress={() => {
+            setConfirming(false);
+            setError(null);
+            setNotice(null);
+            setTakingSelfie(true);
+          }}
+        />
+        <Button title="취소" variant="ghost" onPress={() => setConfirming(false)} />
+      </Dialog>
     </Screen>
   );
 }

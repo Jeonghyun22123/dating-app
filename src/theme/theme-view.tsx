@@ -38,6 +38,7 @@ export function useThemeColors() {
       subtle: hex(p.subtle),
       brand: hex(p.brand500),
       brandText: hex(p.brand600),
+      ink: hex(p.ink),
       danger: hex(p.danger),
       leaf: hex(p.leaf500),
       leafText: hex(p.leaf600),

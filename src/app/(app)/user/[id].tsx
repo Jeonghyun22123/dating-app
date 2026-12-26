@@ -1,10 +1,11 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Screen } from '@/components/ui/screen';
+import { IconButton } from '@/components/ui/top-bar';
+import { useMyProfile } from '@/features/profile/api';
 import { PURPOSES } from '@/features/profile/constants';
 import { useMemberProfile } from '@/features/profile/member';
 import { ProfileView } from '@/features/profile/profile-view';
@@ -22,6 +23,7 @@ export default function MemberProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const myId = useAuthStore((s) => s.session?.user.id);
   const member = useMemberProfile(id);
+  const { data: me } = useMyProfile();
   const [safetyOpen, setSafetyOpen] = useState(false);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/matches'));
 
@@ -52,28 +54,17 @@ export default function MemberProfileScreen() {
   const purpose = PURPOSES.find((item) => item.value === profile.purpose)?.label;
 
   return (
-    <Screen>
-      <View className="flex-row items-center justify-between">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="뒤로"
-          hitSlop={8}
-          onPress={goBack}
-          className="-ml-1">
-          <Ionicons name="chevron-back" size={28} color={colors.fg} />
-        </Pressable>
-        <Text numberOfLines={1} className="min-w-0 shrink px-3 text-lg font-semibold text-fg">
-          {profile.nickname}님의 프로필
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="신고 또는 차단"
-          hitSlop={8}
-          onPress={() => setSafetyOpen(true)}>
-          <Ionicons name="ellipsis-horizontal" size={24} color={colors.muted} />
-        </Pressable>
-      </View>
-
+    <Screen
+      onBack={goBack}
+      barTitle={`${profile.nickname}님의 프로필`}
+      barRight={
+        <IconButton
+          icon="ellipsis-horizontal"
+          label="신고 또는 차단"
+          color={colors.muted}
+          onPress={() => setSafetyOpen(true)}
+        />
+      }>
       <ProfileView
         photos={profile.photoUrls.map((url) => ({ key: url, url }))}
         nickname={profile.nickname}
@@ -89,6 +80,7 @@ export default function MemberProfileScreen() {
         subtitle={[profile.neighborhood_name, purpose].filter(Boolean).join(' · ')}
         bio={profile.bio}
         hobbies={profile.hobbies}
+        sharedHobbies={me?.hobbies}
       />
 
       {!profile.match_id ? (

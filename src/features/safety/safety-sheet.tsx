@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, Vie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
+import { SelectCard } from '@/components/ui/select-card';
 import { TextField } from '@/components/ui/text-field';
 import { ThemeView } from '@/theme/theme-view';
 
@@ -125,14 +126,14 @@ export function SafetySheet({ visible, onClose, myId, target, matchId, onUnmatch
           {/* 내용이 길어도 위쪽에 바깥 영역이 남아 눌러서 닫을 수 있습니다 */}
           <Pressable
             accessibilityLabel="닫기"
-            className="flex-1 bg-black/50"
+            className="flex-1 bg-black/60"
             style={{ minHeight: insets.top + 24 }}
             onPress={close}
           />
           {/* 제목과 아래 버튼은 고정하고, 자리가 모자라면 가운데 내용만 스크롤합니다 */}
           <View className="shrink items-center bg-card px-6 pb-8 pt-6">
             <View className="w-full max-w-md shrink gap-3">
-              <Text className="text-lg font-bold text-fg">{title}</Text>
+              <Text className="text-xl font-bold text-fg">{title}</Text>
 
               <ScrollView
                 ref={scrollRef}
@@ -174,23 +175,14 @@ export function SafetySheet({ visible, onClose, myId, target, matchId, onUnmatch
 
                 {mode === 'report' ? (
                   <>
-                    {REPORT_REASONS.map((item) => {
-                      const selected = reason === item.value;
-                      return (
-                        <Pressable
-                          key={item.value}
-                          accessibilityRole="radio"
-                          accessibilityState={{ checked: selected }}
-                          aria-checked={selected}
-                          onPress={() => setReason(item.value)}
-                          className={`rounded-2xl border px-4 py-3 ${selected ? 'border-brand-500 bg-brand-50' : 'border-line bg-card'}`}>
-                          <Text
-                            className={`text-base ${selected ? 'font-semibold text-brand-600' : 'text-fg'}`}>
-                            {item.label}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
+                    {REPORT_REASONS.map((item) => (
+                      <SelectCard
+                        key={item.value}
+                        label={item.label}
+                        selected={reason === item.value}
+                        onPress={() => setReason(item.value)}
+                      />
+                    ))}
                     <TextField
                       value={description}
                       onChangeText={setDescription}

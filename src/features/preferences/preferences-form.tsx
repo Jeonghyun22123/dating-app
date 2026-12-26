@@ -1,6 +1,7 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { RangeSlider } from '@/components/ui/range-slider';
+import { SelectCard } from '@/components/ui/select-card';
 
 import { formatAgeRange, GENDER_CHOICES, PREF_LIMITS, type MatchPreferences } from './api';
 
@@ -19,30 +20,26 @@ export function PreferencesForm({ value, onChange }: Props) {
       <View className="gap-2">
         <Text className="text-sm font-medium text-muted">성별</Text>
         <View className="flex-row gap-2">
-          {GENDER_CHOICES.map((choice) => {
-            const selected = value.gender === choice.value;
-            return (
-              <Pressable
-                key={choice.value}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: selected }}
-                aria-checked={selected}
-                accessibilityLabel={`만나고 싶은 성별 ${choice.label}`}
-                onPress={() => onChange({ ...value, gender: choice.value })}
-                className={`h-12 flex-1 items-center justify-center rounded-2xl border ${selected ? 'border-brand-500 bg-brand-50' : 'border-line bg-card'}`}>
-                <Text className={`text-base ${selected ? 'font-semibold text-brand-600' : 'text-muted'}`}>
-                  {choice.label}
-                </Text>
-              </Pressable>
-            );
-          })}
+          {GENDER_CHOICES.map((choice) => (
+            <SelectCard
+              key={choice.value}
+              label={choice.label}
+              accessibilityLabel={`만나고 싶은 성별 ${choice.label}`}
+              align="center"
+              fill
+              selected={value.gender === choice.value}
+              onPress={() => onChange({ ...value, gender: choice.value })}
+            />
+          ))}
         </View>
       </View>
 
       <View className="gap-1">
         <View className="flex-row items-center justify-between">
           <Text className="text-sm font-medium text-muted">나이</Text>
-          <Text className="text-base font-semibold text-fg">{formatAgeRange(value.ageMin, value.ageMax)}</Text>
+          <Text className="text-base font-semibold text-fg">
+            {formatAgeRange(value.ageMin, value.ageMax)}
+          </Text>
         </View>
         <RangeSlider
           min={PREF_LIMITS.ageMin}
@@ -71,7 +68,8 @@ export function PreferencesForm({ value, onChange }: Props) {
       </View>
 
       <Text className="text-sm leading-5 text-subtle">
-        내 조건에 맞고, 상대의 조건에도 내가 맞을 때만 서로에게 추천돼요. 조건은 다른 사람에게 공개되지 않아요.
+        내 조건에 맞고, 상대의 조건에도 내가 맞을 때만 서로에게 추천돼요. 조건은 다른 사람에게 공개되지
+        않아요.
       </Text>
     </View>
   );

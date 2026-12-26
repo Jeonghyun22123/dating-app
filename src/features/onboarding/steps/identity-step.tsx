@@ -1,8 +1,9 @@
 import { type ComponentRef, useRef, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { ErrorText, Screen } from '@/components/ui/screen';
+import { SelectCard } from '@/components/ui/select-card';
 import { validateIdentity } from '@/features/identity/adult-verification';
 import { selfDeclaredIdentity } from '@/features/identity/identity-provider';
 import { signOut } from '@/lib/auth';
@@ -58,22 +59,16 @@ export function IdentityStep({ progress }: { progress: string }) {
       <View className="gap-2">
         <Text className="text-sm font-medium text-muted">성별</Text>
         <View className="flex-row gap-3">
-          {GENDERS.map((item) => {
-            const selected = gender === item.value;
-            return (
-              <Pressable
-                key={item.value}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: selected }}
-                aria-checked={selected}
-                onPress={() => setGender(item.value)}
-                className={`h-14 flex-1 items-center justify-center rounded-2xl border ${selected ? 'border-brand-500 bg-brand-50' : 'border-line bg-card'}`}>
-                <Text className={`text-base ${selected ? 'font-semibold text-brand-600' : 'text-muted'}`}>
-                  {item.label}
-                </Text>
-              </Pressable>
-            );
-          })}
+          {GENDERS.map((item) => (
+            <SelectCard
+              key={item.value}
+              label={item.label}
+              align="center"
+              fill
+              selected={gender === item.value}
+              onPress={() => setGender(item.value)}
+            />
+          ))}
         </View>
       </View>
 

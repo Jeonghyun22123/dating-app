@@ -65,10 +65,10 @@ export function SignalComposeSheet({ visible, onClose, myId, target, credits, on
       {/* Modal 은 별도 창에 그려지므로 테마 색을 다시 적용합니다 */}
       <ThemeView style={{ flex: 1 }}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <Pressable accessibilityLabel="닫기" className="flex-1 bg-black/50" onPress={close} />
+          <Pressable accessibilityLabel="닫기" className="flex-1 bg-black/60" onPress={close} />
           <View className="items-center bg-card px-6 pb-8 pt-6">
             <View className="w-full max-w-md gap-3">
-              <Text className="text-lg font-bold text-fg">{target.nickname}님에게 시그널 보내기</Text>
+              <Text className="text-xl font-bold text-fg">{target.nickname}님에게 시그널 보내기</Text>
 
               {empty ? (
                 <>

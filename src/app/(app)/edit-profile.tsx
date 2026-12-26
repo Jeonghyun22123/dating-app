@@ -1,10 +1,12 @@
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useFocusEffect, usePreventRemove, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
+import { Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
+import { Dialog } from '@/components/ui/dialog';
 import { ErrorText, LoadingScreen, Screen } from '@/components/ui/screen';
+import { SelectCard } from '@/components/ui/select-card';
 import { TextField } from '@/components/ui/text-field';
 import { refreshMyProfile, updateProfile, useMyProfile } from '@/features/profile/api';
 import { HOBBY_TAGS, LIMITS, PURPOSES } from '@/features/profile/constants';
@@ -20,6 +22,23 @@ function EditForm({ profile }: { profile: Profile }) {
   const [mbti, setMbti] = useState<MbtiDraft>(() => toMbtiDraft(profile.mbti));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // 저장하지 않은 변경이 있으면 나가기 전에 한 번 묻습니다 (뒤로 버튼, 화면 밀기, 안드로이드 뒤로, 웹 새로고침 모두).
+  // 사진 관리·동네 설정으로 들어가는 것은 이 화면이 그대로 남아 있어 묻지 않습니다.
+  const changed =
+    nickname.trim() !== profile.nickname ||
+    purpose !== profile.purpose ||
+    [...hobbies].sort().join() !== [...profile.hobbies].sort().join() ||
+    bio.trim() !== (profile.bio ?? '').trim() ||
+    mbti.join() !== toMbtiDraft(profile.mbti).join();
+  const [leaving, setLeaving] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const continueLeaving = useRef<(() => void) | null>(null);
+  const allowLeaving = usePreventRemove(changed && !leaving, ({ repeat }) => {
+    // 저장하는 중에는 저장이 끝난 뒤 자동으로 나가므로 묻지 않습니다.
+    if (saving) return;
+    continueLeaving.current = repeat;
+    setConfirmLeave(true);
+  });
   const back = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
   const photoReviewing = profile.photo_review_status === 'reviewing';
   // 사진 검토 결과(승인·반려)는 서버에서 바뀌므로 이 화면에 올 때마다 새로 확인합니다.
@@ -49,6 +68,8 @@ function EditForm({ profile }: { profile: Profile }) {
     try {
       await updateProfile(profile.id, { nickname: name, purpose, hobbies, bio, mbti: mbtiValue });
       await refreshMyProfile(profile.id);
+      setLeaving(true);
+      allowLeaving();
       back();
     } catch {
       setError('저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
@@ -92,23 +113,15 @@ function EditForm({ profile }: { profile: Profile }) {
 
       <View className="gap-2">
         <Text className="text-sm font-medium text-muted">만남 목적</Text>
-        {PURPOSES.map((item) => {
-          const selected = purpose === item.value;
-          return (
-            <Pressable
-              key={item.value}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: selected }}
-              aria-checked={selected}
-              onPress={() => setPurpose(item.value)}
-              className={`rounded-2xl border px-4 py-3 ${selected ? 'border-brand-500 bg-brand-50' : 'border-line bg-card'}`}>
-              <Text className={`text-base font-semibold ${selected ? 'text-brand-600' : 'text-fg'}`}>
-                {item.label}
-              </Text>
-              <Text className="text-sm text-muted">{item.description}</Text>
-            </Pressable>
-          );
-        })}
+        {PURPOSES.map((item) => (
+          <SelectCard
+            key={item.value}
+            label={item.label}
+            description={item.description}
+            selected={purpose === item.value}
+            onPress={() => setPurpose(item.value)}
+          />
+        ))}
       </View>
 
       <MbtiPicker value={mbti} onChange={setMbti} />
@@ -144,6 +157,22 @@ function EditForm({ profile }: { profile: Profile }) {
       />
 
       <Text className="text-sm leading-5 text-subtle">성별과 생년월일은 바꿀 수 없어요.</Text>
+
+      <Dialog visible={confirmLeave} onClose={() => setConfirmLeave(false)} title="저장하지 않고 나갈까요?">
+        <Text className="text-base leading-6 text-muted">
+          지금 나가면 바꾼 내용이 사라져요. 남기려면 돌아가서 저장을 눌러 주세요.
+        </Text>
+        <Button
+          title="저장하지 않고 나가기"
+          variant="danger"
+          onPress={() => {
+            setConfirmLeave(false);
+            setLeaving(true);
+            continueLeaving.current?.();
+          }}
+        />
+        <Button title="계속 수정하기" variant="ghost" onPress={() => setConfirmLeave(false)} />
+      </Dialog>
     </Screen>
   );
 }

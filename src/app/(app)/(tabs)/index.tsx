@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
@@ -16,6 +16,7 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
+import { Dialog } from '@/components/ui/dialog';
 import { Illustration } from '@/components/ui/illustration';
 import { refreshDiscover, swipeProfile, useDiscover, type DiscoverProfile } from '@/features/discover/api';
 import { DeckCard, type DeckAction } from '@/features/discover/deck-card';
@@ -33,7 +34,7 @@ import { PURPOSES } from '@/features/profile/constants';
 import { SafetySheet } from '@/features/safety/safety-sheet';
 import { SignalComposeSheet } from '@/features/signals/compose-sheet';
 import { AnalyticsEvent, track } from '@/lib/analytics';
-import { ThemeView, useThemeColors } from '@/theme/theme-view';
+import { useThemeColors } from '@/theme/theme-view';
 import { markAppReady, useMarkAppReady } from '@/features/splash/store';
 
 const MAX_HOBBIES = 5;
@@ -234,10 +235,12 @@ function ProfileCard({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="신고 또는 차단"
-              hitSlop={8}
               onPress={onOpenSafety}
-              className="h-9 w-9 items-center justify-center rounded-full bg-black/35">
-              <Ionicons name="ellipsis-horizontal" size={18} color="#ffffff" />
+              // 보이는 원은 36, 누르는 영역은 44 입니다.
+              className="-m-1 h-11 w-11 items-center justify-center">
+              <View className="h-9 w-9 items-center justify-center rounded-full bg-black/35">
+                <Ionicons name="ellipsis-horizontal" size={18} color="#ffffff" />
+              </View>
             </Pressable>
           </View>
         </View>
@@ -327,8 +330,8 @@ function ProfileCard({
               disabled={disabled}
               onPress={onPass}
               className={`h-14 flex-1 flex-row items-center justify-center gap-1.5 rounded-2xl bg-white/95 active:bg-white/80 ${disabled ? 'opacity-50' : ''}`}>
-              <Ionicons name="close" size={20} color="#404040" />
-              <Text className="text-base font-semibold text-neutral-800">다음에</Text>
+              <Ionicons name="close" size={20} color={colors.ink} />
+              <Text className="text-base font-semibold text-ink">다음에</Text>
             </Pressable>
             {/* 시그널: 메시지를 붙여 바로 대화를 신청합니다. 나에게 시그널을 보낸 사람에게는 필요 없어 숨깁니다. */}
             {profile.signal_message ? null : (
@@ -349,7 +352,7 @@ function ProfileCard({
               accessibilityLabel="관심 있어요"
               disabled={disabled}
               onPress={onLike}
-              className={`h-14 flex-[1.5] flex-row items-center justify-center gap-1.5 rounded-2xl bg-brand-500 active:bg-brand-600 ${disabled ? 'opacity-50' : ''}`}>
+              className={`h-14 flex-[1.5] flex-row items-center justify-center gap-1.5 rounded-2xl bg-brand-500 active:bg-brand-press ${disabled ? 'opacity-50' : ''}`}>
               <Ionicons name="heart" size={20} color="#ffffff" />
               <Text numberOfLines={1} className="text-base font-semibold text-white">
                 관심 있어요
@@ -579,8 +582,8 @@ export default function DiscoverScreen() {
 
         {error ? (
           <View pointerEvents="none" className="absolute left-4 right-4 top-16 items-center">
-            <View className="rounded-full bg-red-600 px-4 py-2">
-              <Text className="text-sm font-semibold text-white">{error}</Text>
+            <View className="rounded-full border border-danger bg-card px-4 py-2">
+              <Text className="text-sm font-semibold text-danger">{error}</Text>
             </View>
           </View>
         ) : null}
@@ -617,26 +620,25 @@ export default function DiscoverScreen() {
         />
       ) : null}
 
-      <Modal visible={!!matched} transparent animationType="fade" onRequestClose={() => setMatched(null)}>
-        <ThemeView className="flex-1 items-center justify-center bg-black/60 px-6">
-          <View className="w-full max-w-sm gap-4 rounded-3xl bg-card p-6">
-            <Illustration name="couple" />
-            <Text className="text-center text-2xl font-bold text-brand-600">서로 관심을 보였어요</Text>
-            <Text className="text-center text-base leading-6 text-muted">
-              {matched?.nickname}님과 연결되었어요. 먼저 인사를 건네보세요.
-            </Text>
-            <Button
-              title="대화 시작하기"
-              onPress={() => {
-                const matchId = matched?.matchId;
-                setMatched(null);
-                if (matchId) router.push(`/chat/${matchId}`);
-              }}
-            />
-            <Button title="계속 둘러보기" variant="ghost" onPress={() => setMatched(null)} />
-          </View>
-        </ThemeView>
-      </Modal>
+      <Dialog
+        visible={!!matched}
+        onClose={() => setMatched(null)}
+        art={<Illustration name="couple" />}
+        title="서로 관심을 보였어요"
+        celebrate>
+        <Text className="text-center text-base leading-6 text-muted">
+          {matched?.nickname}님과 연결되었어요. 먼저 인사를 건네보세요.
+        </Text>
+        <Button
+          title="대화 시작하기"
+          onPress={() => {
+            const matchId = matched?.matchId;
+            setMatched(null);
+            if (matchId) router.push(`/chat/${matchId}`);
+          }}
+        />
+        <Button title="계속 둘러보기" variant="ghost" onPress={() => setMatched(null)} />
+      </Dialog>
     </SafeAreaView>
   );
 }

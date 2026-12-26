@@ -5,13 +5,14 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { formatTime } from '@/features/chat/api';
 import { SafetySheet } from '@/features/safety/safety-sheet';
 import { useThemeColors } from '@/theme/theme-view';
 
 import { dropSignal, respondSignal, type ReceivedSignal } from './api';
 
-function SignalCard({ signal, myId }: { signal: ReceivedSignal; myId: string }) {
+export function SignalCard({ signal, myId }: { signal: ReceivedSignal; myId: string }) {
   const router = useRouter();
   const colors = useThemeColors();
   const [busy, setBusy] = useState<'accept' | 'decline' | null>(null);
@@ -31,7 +32,7 @@ function SignalCard({ signal, myId }: { signal: ReceivedSignal; myId: string }) 
   }
 
   return (
-    <View className="gap-3 rounded-2xl border border-brand-300 bg-card p-4">
+    <Card>
       <View className="flex-row items-center gap-3">
         <Pressable
           accessibilityRole="button"
@@ -90,24 +91,32 @@ function SignalCard({ signal, myId }: { signal: ReceivedSignal; myId: string }) 
         target={{ id: signal.sender_id, nickname: signal.nickname }}
         onRemoved={() => dropSignal(signal.sender_id)}
       />
-    </View>
+    </Card>
   );
 }
 
-/** 채팅 탭 위쪽에 보여주는 "받은 시그널" 목록. 없으면 아무것도 그리지 않습니다. */
+/**
+ * 채팅 탭 위쪽의 "받은 시그널". 대화 목록이 밀리지 않도록 맨 위 하나만 펼치고 나머지는 모두 보기로 넘깁니다.
+ * 없으면 아무것도 그리지 않습니다.
+ */
 export function ReceivedSignals({ signals, myId }: { signals: ReceivedSignal[]; myId: string }) {
+  const router = useRouter();
   if (signals.length === 0) return null;
   return (
-    <View className="gap-3">
-      <View className="gap-1">
+    <View className="gap-2">
+      <View className="min-h-11 flex-row items-center justify-between">
         <Text className="text-lg font-bold text-fg">받은 시그널 {signals.length}</Text>
-        <Text className="text-sm text-muted">
-          수락하면 바로 대화가 시작돼요. 거절은 상대에게 알려지지 않아요.
-        </Text>
+        {signals.length > 1 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`받은 시그널 ${signals.length}개 모두 보기`}
+            onPress={() => router.push('/signals')}
+            className="-mr-3 h-11 justify-center rounded-2xl px-3 active:bg-field">
+            <Text className="text-sm font-semibold text-brand-600">모두 보기</Text>
+          </Pressable>
+        ) : null}
       </View>
-      {signals.map((signal) => (
-        <SignalCard key={signal.sender_id} signal={signal} myId={myId} />
-      ))}
+      <SignalCard key={signals[0].sender_id} signal={signals[0]} myId={myId} />
     </View>
   );
 }

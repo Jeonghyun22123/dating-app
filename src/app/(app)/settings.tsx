@@ -5,6 +5,7 @@ import { type ReactNode, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, Switch, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import {
   NOTIFICATION_ITEMS,
@@ -34,7 +35,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View className="gap-2">
       <Text className="text-sm font-semibold text-muted">{title}</Text>
-      <View className="overflow-hidden rounded-2xl border border-line bg-card">{children}</View>
+      <Card className="overflow-hidden">{children}</Card>
     </View>
   );
 }

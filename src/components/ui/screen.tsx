@@ -1,16 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
-import type { ReactNode } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { type ReactNode, useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TitleLine } from '@/components/ui/title-line';
+import { TopBar } from '@/components/ui/top-bar';
 import { useThemeColors } from '@/theme/theme-view';
 import { useMarkAppReady } from '@/features/splash/store';
 
@@ -22,35 +14,56 @@ type Props = {
   children: ReactNode;
   /** 화면 아래에 고정되는 영역 (주로 버튼) */
   footer?: ReactNode;
-  /** 있으면 제목 위에 뒤로 가기 버튼을 보여줍니다 */
+  /** 있으면 화면 위에 고정된 상단 바에 뒤로 가기를 보여줍니다 */
   onBack?: () => void;
+  /** 상단 바 가운데에 늘 보이는 제목. 없으면 큰 제목이 스크롤로 가려졌을 때만 title 을 보여줍니다 */
+  barTitle?: string;
+  /** 상단 바 오른쪽 버튼 (IconButton) */
+  barRight?: ReactNode;
   /** 제목 위에 넣을 내용 (예: 로그인 화면의 로고) */
   hero?: ReactNode;
 };
 
+/** 이만큼 스크롤하면 큰 제목이 상단 바에 가려진 것으로 봅니다 (px) */
+const TITLE_HIDDEN_AT = 40;
+
 /** 모든 화면의 공통 틀: 안전 영역, 키보드 대응, 스크롤, 웹에서의 최대 너비. */
-export function Screen({ title, subtitle, progress, children, footer, onBack, hero }: Props) {
-  const colors = useThemeColors();
+export function Screen({
+  title,
+  subtitle,
+  progress,
+  children,
+  footer,
+  onBack,
+  barTitle,
+  barRight,
+  hero,
+}: Props) {
+  const [scrollY, setScrollY] = useState<'top' | 'moved' | 'titleHidden'>('top');
   // 일반 화면이 그려지면 첫 화면 준비가 끝난 것으로 보고 표지를 걷습니다.
   useMarkAppReady();
   return (
     <SafeAreaView className="flex-1 bg-bg">
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {onBack ? (
+          <TopBar
+            onBack={onBack}
+            title={barTitle ?? (scrollY === 'titleHidden' ? title : undefined)}
+            right={barRight}
+            divider={scrollY !== 'top'}
+          />
+        ) : null}
         <ScrollView
           className="flex-1"
-          contentContainerClassName="items-center px-6 pb-8 pt-10"
+          contentContainerClassName={`items-center px-6 pb-8 ${onBack ? 'pt-3' : 'pt-10'}`}
+          scrollEventThrottle={32}
+          onScroll={(event) => {
+            const y = event.nativeEvent.contentOffset.y;
+            // 값이 바뀔 때만 다시 그려지도록 세 단계로만 기억합니다.
+            setScrollY(y > TITLE_HIDDEN_AT ? 'titleHidden' : y > 2 ? 'moved' : 'top');
+          }}
           keyboardShouldPersistTaps="handled">
           <View className="w-full max-w-md gap-6">
-            {onBack ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="뒤로"
-                hitSlop={8}
-                onPress={onBack}
-                className="-mb-2 -ml-1 self-start">
-                <Ionicons name="chevron-back" size={28} color={colors.fg} />
-              </Pressable>
-            ) : null}
             {hero}
             {title ? (
               <View className="gap-2">

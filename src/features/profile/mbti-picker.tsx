@@ -1,5 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
+import { SelectCard } from '@/components/ui/select-card';
+
 /** MBTI 4가지 축. 각 축에서 하나씩 고르면 유형(예: ENFP)이 됩니다. */
 const AXES: [string, string, string, string][] = [
   ['E', '외향', 'I', '내향'],
@@ -37,30 +39,25 @@ export function MbtiPicker({ value, onChange }: { value: MbtiDraft; onChange: (n
           {[
             [a, aLabel],
             [b, bLabel],
-          ].map(([letter, label]) => {
-            const selected = value[index] === letter;
-            return (
-              <Pressable
-                key={letter}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: selected }}
-                aria-checked={selected}
-                accessibilityLabel={`${letter} ${label}`}
-                onPress={() => onChange(value.map((current, i) => (i === index ? letter : current)))}
-                className={`flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border py-2.5 ${selected ? 'border-brand-500 bg-brand-500' : 'border-line bg-card'}`}>
-                <Text className={`text-base font-bold ${selected ? 'text-white' : 'text-fg'}`}>{letter}</Text>
-                <Text className={`text-sm ${selected ? 'text-white' : 'text-muted'}`}>{label}</Text>
-              </Pressable>
-            );
-          })}
+          ].map(([letter, label]) => (
+            <SelectCard
+              key={letter}
+              label={letter}
+              detail={label}
+              accessibilityLabel={`${letter} ${label}`}
+              align="center"
+              fill
+              selected={value[index] === letter}
+              onPress={() => onChange(value.map((current, i) => (i === index ? letter : current)))}
+            />
+          ))}
         </View>
       ))}
       {result !== null ? (
         <Pressable
           accessibilityRole="button"
-          hitSlop={8}
           onPress={() => onChange([null, null, null, null])}
-          className="self-end">
+          className="-mr-3 -mt-1 h-11 justify-center self-end px-3">
           <Text className="text-sm text-muted underline">선택 안 함</Text>
         </Pressable>
       ) : null}

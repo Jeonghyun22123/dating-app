@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { ErrorText, Screen } from '@/components/ui/screen';
+import { SelectCard } from '@/components/ui/select-card';
 import { TextField } from '@/components/ui/text-field';
 import { defaultPreferences } from '@/features/preferences/api';
 import { PreferencesForm } from '@/features/preferences/preferences-form';
@@ -90,23 +91,15 @@ export function ProfileStep({ userId, progress }: { userId: string; progress: st
 
       <View className="gap-2">
         <Text className="text-sm font-medium text-muted">만남 목적</Text>
-        {PURPOSES.map((item) => {
-          const selected = purpose === item.value;
-          return (
-            <Pressable
-              key={item.value}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: selected }}
-              aria-checked={selected}
-              onPress={() => setPurpose(item.value)}
-              className={`rounded-2xl border px-4 py-3 ${selected ? 'border-brand-500 bg-brand-50' : 'border-line bg-card'}`}>
-              <Text className={`text-base font-semibold ${selected ? 'text-brand-600' : 'text-fg'}`}>
-                {item.label}
-              </Text>
-              <Text className="text-sm text-muted">{item.description}</Text>
-            </Pressable>
-          );
-        })}
+        {PURPOSES.map((item) => (
+          <SelectCard
+            key={item.value}
+            label={item.label}
+            description={item.description}
+            selected={purpose === item.value}
+            onPress={() => setPurpose(item.value)}
+          />
+        ))}
       </View>
 
       <MbtiPicker value={mbti} onChange={setMbti} />

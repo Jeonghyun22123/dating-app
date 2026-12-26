@@ -29,8 +29,10 @@ module.exports = {
           500: themed('brand-500'),
           600: themed('brand-600'),
           700: themed('brand-700'),
+          press: themed('brand-press'), // 누르고 있을 때
         },
-        // 두 번째 강조색: 신뢰 배지, 취미, 공통점
+        ink: themed('ink'), // 사진 위 흰 버튼의 글자
+        // 두 번째 강조색: 신뢰 배지, 공통점
         leaf: { 50: themed('leaf-50'), 500: themed('leaf-500'), 600: themed('leaf-600') },
       },
     },

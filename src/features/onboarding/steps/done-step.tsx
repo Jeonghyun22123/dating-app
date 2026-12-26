@@ -30,7 +30,7 @@ export function DoneStep({ profile }: { profile: Profile }) {
       subtitle={
         profile.verification_status === 'approved'
           ? '본인 확인까지 완료되었어요.'
-          : '셀카 인증은 심사 중이에요. 결과가 나오면 프로필에 인증 표시가 붙어요.'
+          : '셀카 인증은 검토 중이에요. 결과가 나오면 프로필에 인증 표시가 붙어요.'
       }
       footer={
         <>

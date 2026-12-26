@@ -16,18 +16,23 @@ type Palette = {
   fg: string;
   muted: string;
   subtle: string;
-  /** 강조색 단계. 500 이 버튼 색, 600/700 은 글자·눌림 색, 50/100/300 은 옅은 배경 */
+  /** 강조색 단계. 500 이 버튼 색, 600/700 은 글자 색, 50/100/300 은 옅은 배경 */
   brand50: string;
   brand100: string;
   brand300: string;
   brand500: string;
   brand600: string;
   brand700: string;
+  /** 강조색 버튼을 누르고 있을 때. 흰 글자가 흐려지지 않도록 500 보다 진합니다 */
+  brandPress: string;
+  /** 사진 위 흰 버튼의 글자와 진한 표시. 사진 위에서는 테마와 상관없이 같은 색을 씁니다 */
+  ink: string;
   /** 오류·탈퇴처럼 주의가 필요한 글자 */
   danger: string;
   /** 저장 완료, 하트 받음 같은 긍정 글자 */
   success: string;
-  /** 두 번째 강조색(잎사귀 초록): 신뢰 배지, 취미, 공통점. 500 은 흰 글자를 얹는 진한 색, 600 은 글자 색 */
+  /** 두 번째 강조색(잎사귀 초록): 신뢰 배지, 공통점(함께 고른 취미).
+   * 일반 취미는 중립색(field), 누르는 것은 강조색을 씁니다. 500 은 흰 글자를 얹는 진한 색, 600 은 글자 색 */
   leaf50: string;
   leaf500: string;
   leaf600: string;
@@ -66,6 +71,8 @@ export const THEMES: Theme[] = [
       brand500: '196 73 45',
       brand600: '172 60 36',
       brand700: '140 48 28',
+      brandPress: '172 60 36',
+      ink: '46 36 31',
       danger: '200 30 30',
       success: '66 98 62',
       leaf50: '234 241 228',
@@ -93,6 +100,8 @@ export const THEMES: Theme[] = [
       brand500: '200 78 50',
       brand600: '246 160 131',
       brand700: '249 196 175',
+      brandPress: '172 63 38',
+      ink: '46 36 31',
       danger: '248 113 113',
       success: '172 202 160',
       leaf50: '48 59 42',
@@ -120,6 +129,8 @@ export const THEMES: Theme[] = [
       brand500: '203 74 36',
       brand600: '255 150 120',
       brand700: '255 190 168',
+      brandPress: '174 59 26',
+      ink: '46 36 31',
       danger: '248 113 113',
       success: '172 202 160',
       leaf50: '26 36 24',
@@ -161,6 +172,8 @@ export function themeVariables(theme: Theme): Record<string, string> {
     '--c-brand-500': p.brand500,
     '--c-brand-600': p.brand600,
     '--c-brand-700': p.brand700,
+    '--c-brand-press': p.brandPress,
+    '--c-ink': p.ink,
     '--c-danger': p.danger,
     '--c-success': p.success,
     '--c-leaf-50': p.leaf50,

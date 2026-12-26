@@ -4,8 +4,10 @@ import { useCallback } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { CARD } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { TitleLine } from '@/components/ui/title-line';
+import { IconButton } from '@/components/ui/top-bar';
 import { calculateAge } from '@/features/identity/adult-verification';
 import { useMyPhotos } from '@/features/photos/api';
 import { refreshMyProfile, useMyProfile } from '@/features/profile/api';
@@ -13,7 +15,6 @@ import { PURPOSES } from '@/features/profile/constants';
 import { ProfileView } from '@/features/profile/profile-view';
 import { TrustCard, useTrustBreakdown } from '@/features/trust/trust-card';
 import { useWallet } from '@/features/wallet/api';
-import { signOut } from '@/lib/auth';
 import { useThemeColors } from '@/theme/theme-view';
 
 /**
@@ -61,7 +62,7 @@ export default function MyProfileScreen() {
               onPress={() => myProfile.refetch()}
               loading={myProfile.isFetching}
             />
-            <Button title="로그아웃" variant="ghost" onPress={signOut} />
+            <Button title="설정 열기" variant="ghost" onPress={() => router.push('/settings')} />
           </View>
         )}
       </Screen>
@@ -83,13 +84,15 @@ export default function MyProfileScreen() {
           <Text className="text-3xl font-bold text-fg">내 프로필</Text>
           <TitleLine />
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="설정"
-          hitSlop={8}
-          onPress={() => router.push('/settings')}>
-          <Ionicons name="settings-outline" size={26} color={colors.fg} />
-        </Pressable>
+        {/* 톱니 그림이 화면 오른쪽 여백(24)에 맞도록 누르는 영역만 바깥으로 넓힙니다 */}
+        <View className="-mr-2">
+          <IconButton
+            icon="settings-outline"
+            label="설정"
+            size={26}
+            onPress={() => router.push('/settings')}
+          />
+        </View>
       </View>
 
       <ProfileView
@@ -120,7 +123,7 @@ export default function MyProfileScreen() {
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push('/edit-photos')}
-          className="flex-row items-center gap-3 rounded-2xl bg-card px-5 py-4 active:opacity-70">
+          className={`flex-row items-center gap-3 px-4 py-4 active:bg-field ${CARD}`}>
           <Ionicons
             name={profile.photo_review_status === 'rejected' ? 'alert-circle' : 'time-outline'}
             size={22}
@@ -138,11 +141,11 @@ export default function MyProfileScreen() {
         <Button title="셀카 인증 다시 하기" onPress={() => router.push('/selfie')} />
       ) : null}
 
-      <View className="overflow-hidden rounded-3xl bg-card">
+      <View className={`overflow-hidden ${CARD}`}>
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push('/wallet')}
-          className="flex-row items-center gap-3 px-5 py-4 active:opacity-70">
+          className="flex-row items-center gap-3 px-4 py-4 active:bg-field">
           <Ionicons name="heart" size={22} color={colors.brand} />
           <Text className="flex-1 text-base font-semibold text-fg">하트 {balance}개 · 스포트라이트</Text>
           <Ionicons name="chevron-forward" size={18} color={colors.subtle} />
@@ -151,7 +154,7 @@ export default function MyProfileScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push('/admin')}
-            className="flex-row items-center gap-3 border-t border-line px-5 py-4 active:opacity-70">
+            className="flex-row items-center gap-3 border-t border-line px-4 py-4 active:bg-field">
             <Ionicons name="construct-outline" size={22} color={colors.muted} />
             <Text className="flex-1 text-base font-semibold text-fg">관리자 페이지</Text>
             <Ionicons name="chevron-forward" size={18} color={colors.subtle} />
@@ -160,10 +163,6 @@ export default function MyProfileScreen() {
       </View>
 
       <TrustCard userId={profile.id} />
-
-      <Pressable accessibilityRole="button" hitSlop={8} onPress={signOut} className="self-center py-2">
-        <Text className="text-sm text-subtle underline">로그아웃</Text>
-      </Pressable>
     </Screen>
   );
 }

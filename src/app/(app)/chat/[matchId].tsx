@@ -7,7 +7,6 @@ import {
   FlatList,
   Keyboard,
   KeyboardAvoidingView as WebKeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   Text,
@@ -19,6 +18,8 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/ui/avatar';
+import { Dialog } from '@/components/ui/dialog';
+import { IconButton, TopBar } from '@/components/ui/top-bar';
 import {
   ChatImageError,
   formatClock,
@@ -42,7 +43,7 @@ import {
 import { SafetySheet } from '@/features/safety/safety-sheet';
 import { AnalyticsEvent, track } from '@/lib/analytics';
 import { useAuthStore } from '@/stores/auth-store';
-import { ThemeView, useThemeColors } from '@/theme/theme-view';
+import { useThemeColors } from '@/theme/theme-view';
 import { useMarkAppReady } from '@/features/splash/store';
 import { Button } from '@/components/ui/button';
 import { photoSource } from '@/features/photos/api';
@@ -100,7 +101,7 @@ function ChatImage({ path, mine }: { path: string; mine: boolean }) {
         disabled={!url}
         onPress={() => setViewer(0)}
         style={{ width: 220, height: 280 }}
-        className="items-center justify-center overflow-hidden rounded-2xl bg-field">
+        className="items-center justify-center overflow-hidden rounded-xl bg-field">
         {url ? (
           <Image
             source={photoSource(url)}
@@ -409,46 +410,24 @@ export default function ChatScreen() {
       <Avoider style={{ flex: 1 }} {...(Platform.OS === 'web' ? { behavior: undefined } : {})}>
         {/* PC·태블릿처럼 넓은 화면에서는 대화를 가운데로 모읍니다 */}
         <View className="w-full max-w-2xl flex-1 self-center border-line md:border-x">
-          <View className="flex-row items-center border-b border-line bg-card px-3 py-3">
-            {/* 왼쪽: 뒤로 가기 + 다른 대화의 안 읽은 메시지 수 */}
-            <View className="flex-1 items-start">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  otherUnread > 0 ? `뒤로, 다른 대화에 안 읽은 메시지 ${otherUnread}개` : '뒤로'
-                }
-                hitSlop={8}
-                onPress={goBack}
-                className="flex-row items-center gap-0.5">
-                <Ionicons name="chevron-back" size={26} color={colors.fg} />
-                {otherUnread > 0 ? (
-                  <Text testID="other-unread" className="text-base font-semibold text-fg">
-                    {otherUnread > 99 ? '99+' : otherUnread}
-                  </Text>
-                ) : null}
-              </Pressable>
-            </View>
-            {/* 가운데: 상대 닉네임 (누르면 프로필) */}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${other.nickname}님 프로필 보기`}
-              disabled={!openProfile}
-              onPress={openProfile}
-              className="max-w-[60%] px-2">
-              <Text numberOfLines={1} className="text-lg font-semibold text-fg">
-                {other.nickname}
-              </Text>
-            </Pressable>
-            <View className="flex-1 items-end">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="신고, 차단, 매칭 해제"
-                hitSlop={8}
-                onPress={() => setSafetyOpen(true)}>
-                <Ionicons name="ellipsis-horizontal" size={24} color={colors.muted} />
-              </Pressable>
-            </View>
-          </View>
+          <TopBar
+            raised
+            divider
+            onBack={goBack}
+            backLabel={otherUnread > 0 ? `뒤로, 다른 대화에 안 읽은 메시지 ${otherUnread}개` : '뒤로'}
+            backText={otherUnread > 0 ? (otherUnread > 99 ? '99+' : String(otherUnread)) : undefined}
+            title={other.nickname}
+            titleLabel={`${other.nickname}님 프로필 보기`}
+            onPressTitle={openProfile}
+            right={
+              <IconButton
+                icon="ellipsis-horizontal"
+                label="신고, 차단, 매칭 해제"
+                color={colors.muted}
+                onPress={() => setSafetyOpen(true)}
+              />
+            }
+          />
 
           {messages.isPending ? (
             <View className="flex-1 items-center justify-center">
@@ -560,30 +539,16 @@ export default function ChatScreen() {
         </View>
       </Avoider>
 
-      <Modal
-        visible={!!pendingPhoto}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setPendingPhoto(null)}>
-        <ThemeView className="flex-1 items-center justify-center bg-black/70 px-6">
-          <View className="w-full max-w-sm gap-4 rounded-3xl bg-card p-5">
-            <Text className="text-lg font-bold text-fg">이 사진을 보낼까요?</Text>
-            {pendingPhoto ? (
-              <View className="aspect-[4/5] w-full overflow-hidden rounded-2xl bg-field">
-                <Image source={{ uri: pendingPhoto.uri }} style={{ flex: 1 }} contentFit="contain" />
-              </View>
-            ) : null}
-            <Text className="text-sm leading-5 text-muted">촬영 위치 같은 정보는 지우고 보내요.</Text>
-            <Button title="보내기" onPress={handleSendPhoto} loading={sendingPhoto} />
-            <Button
-              title="취소"
-              variant="secondary"
-              onPress={() => setPendingPhoto(null)}
-              disabled={sendingPhoto}
-            />
+      <Dialog visible={!!pendingPhoto} onClose={() => setPendingPhoto(null)} title="이 사진을 보낼까요?">
+        {pendingPhoto ? (
+          <View className="aspect-[4/5] w-full overflow-hidden rounded-xl bg-field">
+            <Image source={{ uri: pendingPhoto.uri }} style={{ flex: 1 }} contentFit="contain" />
           </View>
-        </ThemeView>
-      </Modal>
+        ) : null}
+        <Text className="text-sm leading-5 text-muted">촬영 위치 같은 정보는 지우고 보내요.</Text>
+        <Button title="보내기" onPress={handleSendPhoto} loading={sendingPhoto} />
+        <Button title="취소" variant="ghost" onPress={() => setPendingPhoto(null)} disabled={sendingPhoto} />
+      </Dialog>
 
       {myId && match ? (
         <SafetySheet

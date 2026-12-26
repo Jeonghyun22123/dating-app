@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Card, CARD } from '@/components/ui/card';
 import { Illustration } from '@/components/ui/illustration';
 import { Screen } from '@/components/ui/screen';
 import { formatTime, useMatches, type MatchSummary } from '@/features/chat/api';
@@ -27,7 +28,7 @@ function MatchRow({ match, myId, onPress }: { match: MatchSummary; myId?: string
       accessibilityRole="button"
       accessibilityLabel={`${match.nickname}님과의 대화`}
       onPress={onPress}
-      className="flex-row items-center gap-3 rounded-2xl bg-card p-3 active:bg-field">
+      className={`flex-row items-center gap-3 p-3 active:bg-field ${CARD}`}>
       <Avatar url={match.photoUrl} name={match.nickname} />
       <View className="flex-1 gap-1">
         <View className="flex-row items-center justify-between gap-2">
@@ -78,7 +79,7 @@ export default function MatchesScreen() {
       {myId ? <ReceivedSignals signals={received} myId={myId} /> : null}
       {/* 채팅 목록도 함께 실패했으면 아래 안내 하나로 합쳐서 보여줍니다 */}
       {signalsFailed && !matches.isError ? (
-        <View className="gap-3 rounded-2xl border border-line bg-card p-4">
+        <Card>
           <View className="gap-1">
             <Text className="text-base font-semibold text-fg">받은 시그널을 불러오지 못했어요</Text>
             <Text className="text-sm leading-5 text-muted">
@@ -91,7 +92,7 @@ export default function MatchesScreen() {
             onPress={() => refetchSignals()}
             loading={signals.isFetching}
           />
-        </View>
+        </Card>
       ) : null}
       {matches.isPending ? (
         <View className="items-center py-24">

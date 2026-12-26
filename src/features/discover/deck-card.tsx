@@ -97,18 +97,26 @@ export function DeckCard({ x, frontX, disabled, onDecide, children }: Props) {
     const risen = frontX ? interpolate(Math.abs(frontX.value), [0, width * 0.55], [0, 1], 'clamp') : 1;
     return {
       opacity:
-        interpolate(distance, [0, DISTANCE, width * 1.1], [1, 0.92, 0], 'clamp') * interpolate(risen, [0, 1], [0.5, 1]),
+        interpolate(distance, [0, DISTANCE, width * 1.1], [1, 0.92, 0], 'clamp') *
+        interpolate(risen, [0, 1], [0.5, 1]),
       transform: [
         { translateX: x.value },
-        { translateY: interpolate(distance, [0, width], [0, -36], 'clamp') + interpolate(risen, [0, 1], [18, 0]) },
+        {
+          translateY:
+            interpolate(distance, [0, width], [0, -36], 'clamp') + interpolate(risen, [0, 1], [18, 0]),
+        },
         { rotate: `${interpolate(x.value, [-width, width], [-13, 13], 'clamp')}deg` },
         { scale: interpolate(risen, [0, 1], [0.92, 1]) },
       ],
     };
   });
 
-  const likeStyle = useAnimatedStyle(() => ({ opacity: interpolate(x.value, [20, DISTANCE], [0, 1], 'clamp') }));
-  const passStyle = useAnimatedStyle(() => ({ opacity: interpolate(x.value, [-DISTANCE, -20], [1, 0], 'clamp') }));
+  const likeStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(x.value, [20, DISTANCE], [0, 1], 'clamp'),
+  }));
+  const passStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(x.value, [-DISTANCE, -20], [1, 0], 'clamp'),
+  }));
 
   return (
     <GestureDetector gesture={pan}>
@@ -124,13 +132,19 @@ export function DeckCard({ x, frontX, disabled, onDecide, children }: Props) {
         {children(decide)}
         {/* 미는 방향에 따라 어떤 결정이 되는지 미리 보여줍니다.
             움직이는 스타일(style)과 Tailwind 클래스를 한 뷰에 섞지 않도록 뷰를 둘로 나눕니다. */}
-        <Animated.View pointerEvents="none" aria-hidden style={[{ position: 'absolute', top: '38%', left: 20 }, likeStyle]}>
+        <Animated.View
+          pointerEvents="none"
+          aria-hidden
+          style={[{ position: 'absolute', top: '38%', left: 20 }, likeStyle]}>
           <View className="rounded-full bg-brand-500 px-5 py-2.5">
             <Text className="text-lg font-bold text-white">관심 있어요</Text>
           </View>
         </Animated.View>
-        <Animated.View pointerEvents="none" aria-hidden style={[{ position: 'absolute', top: '38%', right: 20 }, passStyle]}>
-          <View className="rounded-full bg-neutral-800 px-5 py-2.5">
+        <Animated.View
+          pointerEvents="none"
+          aria-hidden
+          style={[{ position: 'absolute', top: '38%', right: 20 }, passStyle]}>
+          <View className="rounded-full bg-ink px-5 py-2.5">
             <Text className="text-lg font-bold text-white">다음에</Text>
           </View>
         </Animated.View>

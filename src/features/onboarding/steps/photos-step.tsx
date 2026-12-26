@@ -19,13 +19,13 @@ import { useThemeColors } from '@/theme/theme-view';
 function PhotoTile({ photo, onDelete }: { photo: PhotoWithUrl; onDelete: () => void }) {
   const pending = photo.moderation_status === 'pending';
   return (
-    <View className="aspect-square w-[31%] overflow-hidden rounded-2xl bg-field">
+    <View className="aspect-square w-[31%] overflow-hidden rounded-xl bg-field">
       {photo.url ? (
         <Image source={photoSource(photo.url)} transition={150} style={{ flex: 1 }} contentFit="cover" />
       ) : null}
       {pending ? (
         <View className="absolute bottom-0 left-0 right-0 bg-black/60 py-1">
-          <Text className="text-center text-xs text-white">검수 대기</Text>
+          <Text className="text-center text-xs text-white">검토 중</Text>
         </View>
       ) : null}
       <Pressable
@@ -78,9 +78,9 @@ export function PhotosStep({
       if (result.status === 'rejected') {
         setError(moderationMessage(result.reason));
       } else if (result.status === 'pending') {
-        setNotice('사진을 올렸어요. 검수가 끝나면 다른 사람에게 보여요.');
+        setNotice('사진을 올렸어요. 검토가 끝나면 다른 사람에게 보여요.');
       } else if (result.test_mode) {
-        setNotice('테스트 모드: AI 검수 없이 통과 처리되었어요.');
+        setNotice('테스트 모드: AI 검토 없이 통과 처리되었어요.');
       }
     } catch {
       setError('사진을 올리지 못했어요. 잠시 후 다시 시도해 주세요.');
@@ -102,7 +102,7 @@ export function PhotosStep({
     <Screen
       progress={progress}
       title="프로필 사진을 올려주세요"
-      subtitle={`얼굴이 잘 보이는 사진을 1장 이상, 최대 ${MAX_PHOTOS}장까지 등록할 수 있어요. 모든 사진은 AI 검수를 거칩니다.`}
+      subtitle={`얼굴이 잘 보이는 사진을 1장 이상, 최대 ${MAX_PHOTOS}장까지 등록할 수 있어요. 모든 사진은 AI 검토를 거칩니다.`}
       footer={
         <>
           <ErrorText>{error}</ErrorText>
@@ -119,7 +119,7 @@ export function PhotosStep({
             accessibilityLabel="사진 추가"
             disabled={!canAdd}
             onPress={handleAdd}
-            className="aspect-square w-[31%] items-center justify-center rounded-2xl border-2 border-dashed border-line bg-card">
+            className="aspect-square w-[31%] items-center justify-center rounded-xl border-2 border-dashed border-line bg-card">
             {uploading ? (
               <ActivityIndicator color={colors.brand} />
             ) : (
@@ -128,7 +128,7 @@ export function PhotosStep({
           </Pressable>
         ) : null}
       </View>
-      {uploading ? <Text className="text-sm text-muted">사진을 올리고 검수하는 중이에요…</Text> : null}
+      {uploading ? <Text className="text-sm text-muted">사진을 올리고 검토하는 중이에요…</Text> : null}
       {notice ? <Text className="text-sm text-success">{notice}</Text> : null}
     </Screen>
   );

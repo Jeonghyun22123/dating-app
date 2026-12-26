@@ -51,6 +51,7 @@ export default function AppLayout() {
         <Stack.Screen name="delete-account" />
         <Stack.Screen name="wallet" />
         <Stack.Screen name="likes" />
+        <Stack.Screen name="signals" />
       </Stack>
     </>
   );
