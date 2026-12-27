@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui/text';
 import { TitleLine } from '@/components/ui/title-line';
 import { TopBar } from '@/components/ui/top-bar';
@@ -23,7 +23,13 @@ type Props = {
   barRight?: ReactNode;
   /** 제목 위에 넣을 내용 (예: 로그인 화면의 로고) */
   hero?: ReactNode;
+  /** 시계 줄·홈 바 여백을 넣을 방향. 탭 화면은 아래를 탭 바가 차지하므로 TAB_EDGES 를 넘깁니다 */
+  edges?: readonly Edge[];
 };
+
+const ALL_EDGES: readonly Edge[] = ['top', 'right', 'bottom', 'left'];
+/** 탭 화면용: 탭 바가 이미 홈 바 여백을 가지고 있어 아래쪽을 뺍니다 */
+export const TAB_EDGES: readonly Edge[] = ['top', 'right', 'left'];
 
 /** 이만큼 스크롤하면 큰 제목이 상단 바에 가려진 것으로 봅니다 (px) */
 const TITLE_HIDDEN_AT = 40;
@@ -39,12 +45,13 @@ export function Screen({
   barTitle,
   barRight,
   hero,
+  edges = ALL_EDGES,
 }: Props) {
   const [scrollY, setScrollY] = useState<'top' | 'moved' | 'titleHidden'>('top');
   // 일반 화면이 그려지면 첫 화면 준비가 끝난 것으로 보고 표지를 걷습니다.
   useMarkAppReady();
   return (
-    <SafeAreaView className="flex-1 bg-bg">
+    <SafeAreaView edges={edges} className="flex-1 bg-bg">
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {onBack ? (
           <TopBar

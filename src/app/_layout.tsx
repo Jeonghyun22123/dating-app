@@ -17,7 +17,8 @@ import { isSupabaseConfigured } from '@/lib/env';
 import { AppProviders } from '@/providers/app-providers';
 import { useAuthStore } from '@/stores/auth-store';
 import { useThemeStore } from '@/stores/theme-store';
-import { ThemeView, useThemeColors } from '@/theme/theme-view';
+import { useStatusBarStyle } from '@/theme/status-bar';
+import { ThemeView } from '@/theme/theme-view';
 import { WebSafeArea } from '@/theme/ios-viewport';
 import { useWebStatusBar } from '@/theme/use-web-status-bar';
 import { SplashCover } from '@/features/splash/splash-cover';
@@ -37,6 +38,7 @@ function RootNavigator() {
   const profile = useMyProfile();
   const themeReady = useThemeStore((s) => s.hydrated);
   const consent = useConsentStatus();
+  const statusBarStyle = useStatusBarStyle();
 
   if (!isSupabaseConfigured) {
     return (
@@ -124,7 +126,7 @@ function RootNavigator() {
   const member = signedIn && !needsConsent;
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, statusBarStyle }}>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" />
         <Stack.Screen name="sign-up" />
@@ -148,12 +150,15 @@ function RootNavigator() {
   );
 }
 
-/** 어두운 테마에서는 상단 상태바(시계·배터리) 글자를 밝게 합니다. */
+/**
+ * 어두운 테마에서는 상단 상태바(시계·배터리) 글자를 밝게 합니다.
+ * Stack 이 그려지기 전(로딩·안내 화면)에 쓰이고, 그 뒤에는 Stack 의 statusBarStyle 이 정합니다.
+ */
 function ThemedStatusBar() {
-  const colors = useThemeColors();
+  const style = useStatusBarStyle();
   // 웹(홈 화면에 추가한 웹앱 포함)은 시계 줄 색을 따로 맞춥니다.
   useWebStatusBar();
-  return <StatusBar style={colors.dark ? 'light' : 'dark'} />;
+  return <StatusBar style={style} />;
 }
 
 /** 앱(네이티브)에서만 키보드 움직임을 화면이 매 순간 따라가도록 합니다. 웹은 그대로 둡니다. */

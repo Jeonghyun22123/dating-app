@@ -468,13 +468,9 @@ export default function DiscoverScreen() {
     }
     setHandled((state) => ({ ...state, [profile.id]: 'pending' }));
     const remaining = deck.length - 1;
-    // 남은 횟수 표시를 먼저 줄여 둡니다 (정확한 값은 저장 후 서버에서 다시 받아옵니다).
+    // 남은 횟수는 저장 후 서버 값으로만 바꿉니다. 나에게 먼저 관심을 보낸 사람은 횟수에서 빠지는데
+    // 앱은 그 여부를 모르므로, 미리 줄이면 숫자가 줄었다가 되돌아옵니다.
     const userId = me?.id;
-    queryClient.setQueryData<SwipeQuota>(quotaKey(userId), (q) =>
-      q && !q.unlimited && q.remaining !== null
-        ? { ...q, remaining: Math.max(q.remaining - 1, 0), used: q.used + 1 }
-        : q,
-    );
     try {
       const matchId = await swipeProfile(profile.id, action);
       track(action === 'like' ? AnalyticsEvent.SwipeLike : AnalyticsEvent.SwipePass);

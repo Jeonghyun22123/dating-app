@@ -41,6 +41,7 @@ import {
   type Message,
   type PickedChatPhoto,
 } from '@/features/chat/api';
+import { useDraftStore } from '@/features/chat/draft-store';
 import { SafetySheet } from '@/features/safety/safety-sheet';
 import { AnalyticsEvent, track } from '@/lib/analytics';
 import { useAuthStore } from '@/stores/auth-store';
@@ -269,7 +270,9 @@ export default function ChatScreen() {
   const match = matches?.find((item) => item.match_id === matchId);
   const messages = useMessages(matchId);
   const listRef = useRef<FlatList<Row>>(null);
-  const [draft, setDraft] = useState('');
+  // 작성 중인 글은 방을 나갔다 와도 남도록 매칭별로 보관합니다.
+  const draft = useDraftStore((s) => s.drafts[matchId] ?? '');
+  const setDraft = (text: string) => useDraftStore.getState().setDraft(matchId, text);
   const [sending, setSending] = useState(false);
   // 보내기 전에 미리 보는 사진 (+ 버튼으로 고른 것)
   const [pendingPhoto, setPendingPhoto] = useState<PickedChatPhoto | null>(null);
@@ -344,7 +347,8 @@ export default function ChatScreen() {
       await sendMessage(matchId, myId, content);
       track(AnalyticsEvent.MessageSent);
     } catch (e) {
-      setDraft(content);
+      // 보내지 못한 글을 되돌려 놓습니다. 그 사이 로그아웃했다면 다음 계정에 남지 않게 버립니다.
+      if (useAuthStore.getState().session?.user.id === myId) setDraft(content);
       setError(
         isTooManyMessages(e)
           ? '메시지를 너무 빨리 보내고 있어요. 잠시 후 다시 보내 주세요.'

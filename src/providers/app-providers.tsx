@@ -2,6 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { usePathname } from 'expo-router';
 import { useEffect, type ReactNode } from 'react';
 
+import { useDraftStore } from '@/features/chat/draft-store';
 import { clearSignedUrlCache } from '@/features/photos/api';
 import { identifyUser, resetAnalytics, trackScreen } from '@/lib/analytics';
 import { queryClient } from '@/lib/query-client';
@@ -16,8 +17,11 @@ function useAuthSync() {
     // 구독 직후 INITIAL_SESSION 이벤트로 저장된 세션이 한 번 전달됩니다.
     let lastUserId: string | undefined;
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      // 로그아웃·다른 계정 로그인 때 이전 계정이 받아 둔 사진 주소를 버립니다.
-      if (session?.user.id !== lastUserId) clearSignedUrlCache();
+      // 로그아웃·다른 계정 로그인 때 이전 계정이 받아 둔 사진 주소와 작성 중이던 채팅을 버립니다.
+      if (session?.user.id !== lastUserId) {
+        clearSignedUrlCache();
+        useDraftStore.getState().clearDrafts();
+      }
       lastUserId = session?.user.id;
       setSession(session);
       if (event === 'PASSWORD_RECOVERY') useAuthStore.getState().setRecovering(true);

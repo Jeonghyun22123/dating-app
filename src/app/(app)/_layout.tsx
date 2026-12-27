@@ -8,9 +8,11 @@ import { refreshEmbedding, useMyProfile } from '@/features/profile/api';
 import { useSessionTracking } from '@/features/sessions/use-session-tracking';
 import { WarmTabs } from '@/features/splash/warm-tabs';
 import { useAuthStore } from '@/stores/auth-store';
+import { useStatusBarStyle } from '@/theme/status-bar';
 
 export default function AppLayout() {
   const myId = useAuthStore((s) => s.session?.user.id);
+  const statusBarStyle = useStatusBarStyle();
   // 어느 화면에 있든 새 매칭·메시지를 받아 채팅 탭 배지를 갱신합니다.
   useInboxRealtime(myId);
   useSessionTracking(myId);
@@ -37,7 +39,7 @@ export default function AppLayout() {
     <>
       {/* 앱을 켤 때 표지 뒤에서 채팅·내 프로필 탭의 데이터와 사진을 미리 받아 둡니다 */}
       {myId ? <WarmTabs userId={myId} /> : null}
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack screenOptions={{ headerShown: false, statusBarStyle }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="chat/[matchId]" />
         <Stack.Screen name="user/[id]" />

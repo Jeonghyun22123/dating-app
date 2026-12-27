@@ -295,6 +295,14 @@ export function ManagePhotos({ userId, onClose }: { userId: string; onClose: () 
         ) : null}
       </View>
 
+      {/* 삭제 버튼이 없는 이유. 가입 검토 중에는 새 사진을 추가할 수 없으므로 앞 문장만 보여줍니다 */}
+      {approvedCount === 1 && !reviewing ? (
+        <Text className="text-sm leading-5 text-muted">
+          {signupReview
+            ? '사진은 최소 1장이 필요해요.'
+            : '사진은 최소 1장이 필요해요. 바꾸려면 새 사진을 먼저 추가해 주세요.'}
+        </Text>
+      ) : null}
       {uploading ? <Text className="text-sm text-muted">사진을 올리는 중이에요…</Text> : null}
       {signupReview ? (
         <Text className="text-sm leading-5 text-muted">

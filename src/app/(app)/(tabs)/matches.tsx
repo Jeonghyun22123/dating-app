@@ -6,7 +6,7 @@ import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CARD } from '@/components/ui/card';
 import { Illustration } from '@/components/ui/illustration';
-import { Screen } from '@/components/ui/screen';
+import { Screen, TAB_EDGES } from '@/components/ui/screen';
 import { ChatListSkeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { formatTime, prefetchMessages, useMatches, type MatchSummary } from '@/features/chat/api';
@@ -87,7 +87,7 @@ export default function MatchesScreen() {
   }, [firstRooms]);
 
   return (
-    <Screen title="채팅">
+    <Screen title="채팅" edges={TAB_EDGES}>
       <LikesTeaser />
       {myId ? <ReceivedSignals signals={received} myId={myId} /> : null}
       {/* 채팅 목록도 함께 실패했으면 아래 안내 하나로 합쳐서 보여줍니다 */}

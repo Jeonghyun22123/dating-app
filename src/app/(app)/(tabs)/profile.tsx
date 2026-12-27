@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { CARD } from '@/components/ui/card';
-import { Screen } from '@/components/ui/screen';
+import { Screen, TAB_EDGES } from '@/components/ui/screen';
 import { ProfileSkeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { TitleLine } from '@/components/ui/title-line';
@@ -48,7 +48,7 @@ export default function MyProfileScreen() {
 
   if (!profile) {
     return (
-      <Screen title="내 프로필">
+      <Screen title="내 프로필" edges={TAB_EDGES}>
         {myProfile.isPending ? (
           <ProfileSkeleton />
         ) : (
@@ -78,7 +78,7 @@ export default function MyProfileScreen() {
   const balance = wallet.data?.balance ?? profile.coin_balance;
 
   return (
-    <Screen>
+    <Screen edges={TAB_EDGES}>
       <View className="flex-row items-center justify-between">
         <View className="gap-2">
           <Text className="text-3xl font-bold text-fg">내 프로필</Text>
@@ -115,7 +115,7 @@ export default function MyProfileScreen() {
         bio={profile.bio}
         hobbies={profile.hobbies}
         action={{ label: '프로필 수정', icon: 'create-outline', onPress: () => router.push('/edit-profile') }}
-        emptyText="사진을 등록해 주세요"
+        emptyText={photos.length === 0 ? '사진을 등록해 주세요' : '사진을 더 추가해 보세요'}
         onEmptyPress={() => router.push('/edit-photos')}
       />
 

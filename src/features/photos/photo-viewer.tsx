@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/ui/text';
 import { photoSource } from '@/features/photos/api';
+import { useDarkCover } from '@/theme/status-bar';
 
 /**
  * 사진 크게 보기. 화면 가득 사진을 보여주고 옆으로 밀어 넘깁니다.
@@ -35,6 +36,8 @@ export function PhotoViewer({
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [index, setIndex] = useState(0);
   const open = initialIndex !== null;
+  // 배경이 검으므로 밝은 테마에서도 상태바 글자를 밝게 합니다.
+  useDarkCover(open);
   const dragY = useSharedValue(0);
 
   // 열릴 때마다 끌린 위치를 처음으로 되돌립니다.
