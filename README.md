@@ -6,6 +6,16 @@
 - **상태**: Zustand + TanStack Query
 - **백엔드**: Supabase (Auth, Postgres + PostGIS + pgvector, Realtime, Storage)
 - **분석**: PostHog
+- **웹 주소**: https://dating-app-nu-virid.vercel.app (`main` 자동 배포)
+
+## 현재 상태 (2026-12-27)
+
+- 완료: 가입·온보딩, 추천·매칭·실시간 채팅, 신고·차단, 관리자 페이지, 만남 조건·신뢰 점수, 시그널, 하트·스포트라이트, 구글 간편가입, 웹 배포, 디자인 점검 1~2순위
+- 머지 대기: 디자인 점검 3순위 (개발 브랜치)
+- 다음: 상표 출원, 사업자 등록 → Phase 8 결제
+- 아직 없음: 실제 결제, 휴대폰 본인인증, 푸시 알림, 앱스토어 출시
+
+자세한 내용과 남은 일은 [ROADMAP.md](./ROADMAP.md) 에 있습니다.
 
 ## 시작하기
 
@@ -26,6 +36,8 @@ npm run web
 `npm run ios`, `npm run android` 로 네이티브 실행, `npm run build:web` 으로 웹 정적 빌드(`dist/`), `npm run typecheck` 로 타입 검사.
 
 ## 데이터베이스
+
+**전체 SQL 실행 순서는 [ROADMAP.md 의 "Supabase SQL 실행 순서"](./ROADMAP.md#supabase-sql-실행-순서) 표를 따르세요.** 아래는 단계별 설명입니다.
 
 Supabase 대시보드 > SQL Editor 에 [`supabase_migration.sql`](./supabase_migration.sql) 전체를 붙여넣고 한 번 실행합니다.
 기획서 스키마에서 보완한 내용은 파일 상단 주석에 정리되어 있습니다.
@@ -159,13 +171,27 @@ SQL Editor 에 [`supabase_signal.sql`](./supabase_signal.sql) 전체를 붙여�
 SQL Editor 에 [`supabase_settings.sql`](./supabase_settings.sql) 을 실행하면 알림 수신 설정이 저장됩니다.
 실행하지 않아도 앱과 화면 테마는 동작하고, 설정 화면의 알림 영역에만 안내가 표시됩니다.
 
+### 그 밖의 SQL
+
+| 파일 | 내용 | 실행 후 할 일 |
+|---|---|---|
+| [`supabase_member_profile.sql`](./supabase_member_profile.sql) | 상대 프로필 보기 (**필수**) | — |
+| [`supabase_regions.sql`](./supabase_regions.sql) | 동네 선택 + 현재 위치 인증 | 관리자 > 설정 > "동네 데이터 불러오기" |
+| [`supabase_mbti.sql`](./supabase_mbti.sql) | MBTI (**필수**) | — |
+| [`supabase_chat_images.sql`](./supabase_chat_images.sql) | 채팅 사진 보내기 | `send-chat-image`, `delete-account` 함수 배포 |
+| [`supabase_spatial_ref_sys_fix.sql`](./supabase_spatial_ref_sys_fix.sql) | 좌표계 표 쓰기 차단 | — |
+| [`supabase_message_rate_limit.sql`](./supabase_message_rate_limit.sql) | 메시지 도배 방지 (30초에 30개) | — |
+| [`supabase_photo_privacy.sql`](./supabase_photo_privacy.sql) | 사진 열람 범위 좁히기 | — |
+
 ## 구조
 
 ```
 src/
-  app/            sign-in, sign-up, onboarding, admin, (app)/(tabs)/{index,matches,profile}, (app)/chat/[matchId], (app)/selfie
+  app/            sign-in, sign-up, onboarding, admin, (app)/(tabs)/{index,matches,profile}, (app)/chat/[matchId], (app)/user/[id],
+                  (app)/{likes,signals,wallet,settings,edit-profile,edit-photos,selfie ...}
                   _layout.tsx 가 로그인·온보딩 상태로 접근 제어
-  components/ui/  Button, TextField, Chip, Screen, Avatar, RangeSlider, TextLink
+  components/ui/  공통 부품: Screen(화면 틀), TopBar, Card, SelectCard, Dialog, Button, TextField, Chip, SectionTitle, Skeleton ...
+                  글자는 react-native 대신 components/ui/text 의 Text 를 씁니다 (아이폰 한글 줄바꿈)
   features/
     identity/     성인 검증 로직(adult-verification.ts), 본인확인 수단 경계(identity-provider.ts)
     onboarding/   온보딩 단계 화면 (기본 정보 → 프로필 → 동네 → 사진 → 셀카 → 완료)
@@ -184,7 +210,11 @@ src/
     sessions/     접속·체류 시간 기록
     wallet/       하트 지갑 · 하루 횟수 · 스포트라이트
     likes/        받은 관심
-  theme/          화면 테마(화이트/다크/블랙 & 핑크) 정의와 적용
+    location/     동네 선택 · 현재 위치 인증
+    social/       간편가입 (구글, 카카오)
+    splash/       시작 표지 · 탭 데이터 미리 받기
+    brand/        로고 선 데이터
+  theme/          화면 테마(낮의 카페/밤의 카페/블랙 & 코랄) 정의와 적용. 색은 고정 값 대신 테마 이름으로 씁니다
   lib/            env, supabase, auth, analytics(PostHog), query-client
   providers/      app-providers.tsx
   stores/         auth-store, onboarding-store (Zustand)
@@ -193,6 +223,7 @@ supabase/functions/
   update-profile-embedding/   OpenAI 임베딩 → profiles.embedding
   admin-review-selfie/        셀카 승인·반려 + 셀카 파일 영구 삭제
   delete-account/             회원 탈퇴 (파일 + 계정 삭제)
+  send-chat-image/            채팅 사진을 메시지로 등록
 supabase_migration.sql        Phase 1 스키마
 supabase_phase2.sql           Phase 2 스키마 + Storage
 supabase_phase3.sql           Phase 3 추천·매칭·채팅 함수
@@ -208,6 +239,9 @@ supabase_regions.sql          동네 선택 + 현재 위치 인증 (행정동 �
 supabase_mbti.sql             MBTI (프로필 · 둘러보기 카드)
 supabase_chat_images.sql      채팅 사진 보내기 (비공개 저장소, 접근 규칙)
 supabase_settings.sql         알림 수신 설정
+supabase_spatial_ref_sys_fix.sql  좌표계 표 쓰기 차단
+supabase_message_rate_limit.sql   메시지 도배 방지
+supabase_photo_privacy.sql    사진 열람 범위 좁히기
 supabase_seed_test_users.sql  개발용 가짜 프로필
 supabase_seed_reset.sql       개발용: 가짜 프로필 테스트 기록 초기화
 scripts/seed-photos.mjs       개발용: 가짜 프로필에 사진 넣기
