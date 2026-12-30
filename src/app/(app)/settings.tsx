@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { type ReactNode, useState } from 'react';
@@ -225,6 +225,7 @@ export default function SettingsScreen() {
         <Row label="이용약관" onPress={() => router.push('/legal/terms')} />
         <Row label="개인정보 수집·이용 안내" onPress={() => router.push('/legal/privacy')} />
         <Row label="위치정보 이용약관" onPress={() => router.push('/legal/location')} />
+        <Row label="오픈소스 라이선스" onPress={() => router.push('/legal/licenses')} />
       </Section>
       <Button title="로그아웃" variant="secondary" onPress={signOut} />
 

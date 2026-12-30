@@ -146,6 +146,7 @@ function RootNavigator() {
       </Stack.Protected>
       {/* 약관 전문은 로그인 여부와 상관없이 열 수 있습니다 */}
       <Stack.Screen name="legal/[doc]" />
+      <Stack.Screen name="legal/licenses" />
     </Stack>
   );
 }

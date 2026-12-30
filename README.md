@@ -249,3 +249,12 @@ scripts/seed-photos.mjs       개발용: 가짜 프로필에 사진 넣기
 ## 새 패키지 추가 시
 
 Expo 모듈은 SDK 버전에 맞춰 설치되도록 `npx expo install <패키지>` 를 사용하세요.
+패키지를 추가하거나 업데이트한 뒤에는 설정 > "오픈소스 라이선스" 목록을 다시 만듭니다.
+
+```bash
+node scripts/build-licenses.mjs
+```
+
+글꼴을 새로 쓰면 라이선스 원문을 `scripts/extra-licenses/<이름>.txt` 로 넣고 위 명령을 실행하세요.
+아이콘은 `import Ionicons from '@expo/vector-icons/Ionicons'` 로 불러옵니다
+(`from '@expo/vector-icons'` 로 쓰면 안 쓰는 아이콘 글꼴 18종, 약 4MB가 앱에 들어갑니다).
