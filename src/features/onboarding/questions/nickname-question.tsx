@@ -39,6 +39,8 @@ export function NicknameQuestion({ step, journey }: QuestionProps) {
         placeholder="닉네임 2~20자"
         maxLength={LIMITS.nicknameMax}
         returnKeyType="next"
+        // 글자 수 안내가 떠도 키보드를 닫지 않아 바로 고칠 수 있게 합니다.
+        blurOnSubmit={false}
         onSubmitEditing={handleNext}
         error={error}
       />

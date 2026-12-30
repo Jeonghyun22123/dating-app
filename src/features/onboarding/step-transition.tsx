@@ -28,7 +28,12 @@ export function StepTransition<T extends string>({ id, order, render }: Props<T>
   const forward = order.indexOf(id) >= order.indexOf(shown) ? 1 : -1;
 
   useEffect(() => {
-    if (id === shown) return;
+    if (id === shown) {
+      // 빠지는 도중에 원래 화면으로 되돌아온 경우: 흐려진 화면을 제자리로 돌려놓습니다.
+      x.set(withTiming(0, { duration: IN_MS }));
+      opacity.set(withTiming(1, { duration: IN_MS }));
+      return;
+    }
     const outMs = reduced ? 0 : OUT_MS;
     x.set(withTiming(-SHIFT * forward, { duration: outMs }));
     opacity.set(withTiming(0, { duration: outMs }));
