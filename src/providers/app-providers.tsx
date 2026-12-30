@@ -8,6 +8,7 @@ import { identifyUser, resetAnalytics, trackScreen } from '@/lib/analytics';
 import { queryClient } from '@/lib/query-client';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/stores/auth-store';
+import { useOnboardingStore } from '@/stores/onboarding-store';
 
 /** Supabase 세션을 Zustand 스토어와 PostHog 식별자에 동기화합니다. */
 function useAuthSync() {
@@ -25,7 +26,11 @@ function useAuthSync() {
       lastUserId = session?.user.id;
       setSession(session);
       if (event === 'PASSWORD_RECOVERY') useAuthStore.getState().setRecovering(true);
-      if (event === 'SIGNED_OUT') useAuthStore.getState().setRecovering(false);
+      if (event === 'SIGNED_OUT') {
+        useAuthStore.getState().setRecovering(false);
+        // 가입하다 로그아웃하면 기기에 저장해 둔 답변(생년월일 등)도 지웁니다.
+        useOnboardingStore.getState().reset();
+      }
       if (session) {
         identifyUser(session.user.id);
         // 앱을 열거나 로그인할 때 마지막 활동 시각을 남깁니다 (관리자 통계의 '최근 활동'에 사용).

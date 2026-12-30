@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
-import { ErrorText, Screen } from '@/components/ui/screen';
+import { ErrorText, type JourneyFrame, Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import { FaceGuide } from '@/features/photos/face-guide';
 import { moderationMessage, submitSelfie, type ModerationResult } from '@/features/photos/api';
@@ -18,7 +18,7 @@ import { useThemeColors } from '@/theme/theme-view';
  */
 export function SelfieStep({
   userId,
-  progress,
+  journey,
   onDone,
   title = '실시간 셀카로 본인 확인',
   subtitle = '프로필 사진이 본인인지 확인하기 위한 절차예요. 촬영한 셀카는 프로필에 공개되지 않고, 확인이 끝나는 즉시 삭제됩니다.',
@@ -28,7 +28,7 @@ export function SelfieStep({
   confirmText = '이 사진으로 제출할까요?',
 }: {
   userId: string;
-  progress?: string;
+  journey?: JourneyFrame;
   /** 제출 성공 후 호출 (온보딩 밖에서 다시 제출할 때 화면을 닫는 용도) */
   onDone?: (result: ModerationResult) => void;
   title?: string;
@@ -95,7 +95,7 @@ export function SelfieStep({
 
   return (
     <Screen
-      progress={progress}
+      journey={journey}
       title={title}
       subtitle={subtitle}
       onBack={onBack}

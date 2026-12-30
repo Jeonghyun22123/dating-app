@@ -13,7 +13,7 @@ type Props = {
 
 /**
  * "만나고 싶은 사람" 입력 영역: 성별, 나이 범위, 거리.
- * 온보딩의 프로필 단계, 설정의 만남 조건 화면, 기존 가입자용 안내 화면에서 함께 씁니다.
+ * 설정의 만남 조건 화면, 기존 가입자용 안내 화면에서 함께 씁니다.
  */
 export function PreferencesForm({ value, onChange }: Props) {
   return (

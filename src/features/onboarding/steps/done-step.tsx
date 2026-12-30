@@ -1,12 +1,13 @@
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { ErrorText, Screen } from '@/components/ui/screen';
+import { Illustration } from '@/components/ui/illustration';
+import { ErrorText, type JourneyFrame, Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import { completeOnboarding, refreshMyProfile } from '@/features/profile/api';
 import type { Profile } from '@/types/db';
 
-export function DoneStep({ profile }: { profile: Profile }) {
+export function DoneStep({ profile, journey }: { profile: Profile; journey: JourneyFrame }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,7 +27,8 @@ export function DoneStep({ profile }: { profile: Profile }) {
 
   return (
     <Screen
-      title={`${profile.nickname}님, 준비가 끝났어요`}
+      journey={journey}
+      title={`도착했어요, ${profile.nickname}님`}
       subtitle={
         profile.verification_status === 'approved'
           ? '본인 확인까지 완료되었어요.'
@@ -38,6 +40,7 @@ export function DoneStep({ profile }: { profile: Profile }) {
           <Button title="시작하기" onPress={handleStart} loading={loading} />
         </>
       }>
+      <Illustration name="couple" />
       <Text className="text-base leading-6 text-muted">
         이제 {profile.neighborhood_name} 근처의 사람들을 만나볼 수 있어요.
       </Text>

@@ -14,6 +14,8 @@ type Props = {
   fill?: boolean;
   /** 글자 정렬. 나란히 놓는 짧은 항목은 center, 세로 목록은 left */
   align?: 'center' | 'left';
+  /** 한 화면에 질문 하나만 있을 때 쓰는 큰 카드 */
+  large?: boolean;
 };
 
 /** 여러 개 중 하나를 고르는 카드 (성별, 만남 목적, MBTI, 신고 사유). 높이는 최소 48. */
@@ -26,6 +28,7 @@ export function SelectCard({
   accessibilityLabel,
   fill,
   align = 'left',
+  large,
 }: Props) {
   return (
     <Pressable
@@ -34,7 +37,7 @@ export function SelectCard({
       aria-checked={selected}
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      className={`min-h-12 justify-center rounded-2xl border px-4 py-2.5 ${fill ? 'flex-1' : ''} ${align === 'center' ? 'items-center' : ''} ${selected ? 'border-brand-500 bg-brand-50' : 'border-line bg-card active:bg-field'}`}>
+      className={`${large ? 'min-h-16 py-4' : 'min-h-12 py-2.5'} justify-center rounded-2xl border px-4 ${fill ? 'flex-1' : ''} ${align === 'center' ? 'items-center' : ''} ${selected ? 'border-brand-500 bg-brand-50' : 'border-line bg-card active:bg-field'}`}>
       <View className="flex-row items-center gap-1.5">
         <Text className={`text-base ${selected ? 'font-semibold text-brand-600' : 'text-fg'}`}>{label}</Text>
         {detail ? (

@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
-import { ErrorText, Screen } from '@/components/ui/screen';
+import { ErrorText, type JourneyFrame, Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import {
   fullName,
@@ -26,12 +26,12 @@ const COORDS_FRESH_MS = 2 * 60 * 1000;
  */
 export function LocationStep({
   userId,
-  progress,
+  journey,
   onDone,
   onBack,
 }: {
   userId: string;
-  progress?: string;
+  journey?: JourneyFrame;
   /** 저장 후 호출 (프로필 수정에서 화면을 닫는 용도) */
   onDone?: () => void;
   onBack?: () => void;
@@ -82,7 +82,7 @@ export function LocationStep({
 
   return (
     <Screen
-      progress={progress}
+      journey={journey}
       title="어느 동네에 계신가요?"
       onBack={onBack}
       subtitle="동네를 고른 뒤 현재 위치로 인증하면 저장돼요. 정확한 위치는 저장하지 않고, 동네의 중심 위치로 거리를 계산해요."

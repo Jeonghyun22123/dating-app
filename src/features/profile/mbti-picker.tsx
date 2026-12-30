@@ -26,16 +26,29 @@ export function mbtiFromDraft(draft: MbtiDraft): string | null | undefined {
 }
 
 /** MBTI 고르기 (선택 사항). 축마다 두 글자 중 하나를 고르고, "선택 안 함"으로 비울 수 있습니다. */
-export function MbtiPicker({ value, onChange }: { value: MbtiDraft; onChange: (next: MbtiDraft) => void }) {
+export function MbtiPicker({
+  value,
+  onChange,
+  bare,
+}: {
+  value: MbtiDraft;
+  onChange: (next: MbtiDraft) => void;
+  /** 화면 제목과 "선택 안 함" 버튼이 이미 있을 때 고르는 칸만 보여줍니다 */
+  bare?: boolean;
+}) {
   const result = mbtiFromDraft(value);
   return (
     <View className="gap-2">
-      <View className="flex-row items-center justify-between">
-        <SectionTitle>MBTI (선택)</SectionTitle>
-        <Text accessibilityLabel={`MBTI ${result ?? '없음'}`} className="text-base font-bold text-brand-600">
-          {result ?? (result === null ? '선택 안 함' : value.map((l) => l ?? '·').join(''))}
-        </Text>
-      </View>
+      {bare ? null : (
+        <View className="flex-row items-center justify-between">
+          <SectionTitle>MBTI (선택)</SectionTitle>
+          <Text
+            accessibilityLabel={`MBTI ${result ?? '없음'}`}
+            className="text-base font-bold text-brand-600">
+            {result ?? (result === null ? '선택 안 함' : value.map((l) => l ?? '·').join(''))}
+          </Text>
+        </View>
+      )}
       {AXES.map(([a, aLabel, b, bLabel], index) => (
         <View key={a} className="flex-row gap-2">
           {[
@@ -55,7 +68,7 @@ export function MbtiPicker({ value, onChange }: { value: MbtiDraft; onChange: (n
           ))}
         </View>
       ))}
-      {result !== null ? (
+      {result !== null && !bare ? (
         <Pressable
           accessibilityRole="button"
           onPress={() => onChange([null, null, null, null])}

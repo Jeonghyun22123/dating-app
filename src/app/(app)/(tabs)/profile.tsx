@@ -119,6 +119,20 @@ export default function MyProfileScreen() {
         onEmptyPress={() => router.push('/edit-photos')}
       />
 
+      {!profile.bio?.trim() ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/edit-profile')}
+          className={`flex-row items-center gap-3 px-4 py-4 active:bg-field ${CARD}`}>
+          <Ionicons name="create-outline" size={22} color={colors.brand} />
+          <View className="flex-1 gap-0.5">
+            <Text className="text-base font-semibold text-fg">자기소개를 써 보세요</Text>
+            <Text className="text-sm leading-5 text-muted">50자 이상 쓰면 신뢰 점수가 0.5점 올라가요</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.subtle} />
+        </Pressable>
+      ) : null}
+
       {profile.photo_review_status ? (
         <Pressable
           accessibilityRole="button"

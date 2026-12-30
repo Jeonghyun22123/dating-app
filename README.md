@@ -210,7 +210,7 @@ src/
                   글자는 react-native 대신 components/ui/text 의 Text 를 씁니다 (아이폰 한글 줄바꿈)
   features/
     identity/     성인 검증 로직(adult-verification.ts), 본인확인 수단 경계(identity-provider.ts)
-    onboarding/   온보딩 단계 화면 (기본 정보 → 프로필 → 동네 → 사진 → 셀카 → 완료)
+    onboarding/   온보딩 화면 (내 소개 질문 7개 → 동네 → 사진 → 셀카 → 완료, 위쪽은 지도 길)
     profile/      프로필 조회·저장·위치·임베딩 요청
     photos/       사진 선택·압축·업로드·검수 요청, 셀카 제출
     discover/     추천 목록, 관심 표현/넘기기

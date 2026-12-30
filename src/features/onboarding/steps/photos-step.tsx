@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
-import { ErrorText, Screen } from '@/components/ui/screen';
+import { ErrorText, type JourneyFrame, Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
 import {
   deleteProfilePhoto,
@@ -43,11 +43,11 @@ function PhotoTile({ photo, onDelete }: { photo: PhotoWithUrl; onDelete: () => v
 
 export function PhotosStep({
   userId,
-  progress,
+  journey,
   onDone,
 }: {
   userId: string;
-  progress?: string;
+  journey?: JourneyFrame;
   onDone: () => void;
 }) {
   const colors = useThemeColors();
@@ -101,7 +101,7 @@ export function PhotosStep({
 
   return (
     <Screen
-      progress={progress}
+      journey={journey}
       title="프로필 사진을 올려주세요"
       subtitle={`얼굴이 잘 보이는 사진을 1장 이상, 최대 ${MAX_PHOTOS}장까지 등록할 수 있어요. 모든 사진은 AI 검토를 거칩니다.`}
       footer={

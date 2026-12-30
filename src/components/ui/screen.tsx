@@ -7,11 +7,19 @@ import { TopBar } from '@/components/ui/top-bar';
 import { useThemeColors } from '@/theme/theme-view';
 import { useMarkAppReady } from '@/features/splash/store';
 
+/** 가입 화면처럼 위쪽 머리 영역을 바깥에서 따로 그릴 때 넘기는 값 */
+export type JourneyFrame = {
+  /** 제목 위의 한마디 */
+  note: string;
+  /** 화면 맨 위에서 머리 영역 끝까지의 높이 (시계 줄 포함). 키보드가 버튼을 가리지 않게 계산할 때 씁니다 */
+  headerHeight: number;
+};
+
 type Props = {
   title?: string;
   subtitle?: string;
-  /** 예: "2 / 5" */
-  progress?: string;
+  /** 있으면 위쪽 여백과 상단 바 없이, 바깥에서 그린 머리 영역 아래에 들어갑니다 */
+  journey?: JourneyFrame;
   children: ReactNode;
   /** 화면 아래에 고정되는 영역 (주로 버튼) */
   footer?: ReactNode;
@@ -31,6 +39,8 @@ const ALL_EDGES: readonly Edge[] = ['top', 'right', 'bottom', 'left'];
 /** 탭 화면용: 탭 바가 이미 홈 바 여백을 가지고 있어 아래쪽을 뺍니다 */
 export const TAB_EDGES: readonly Edge[] = ['top', 'right', 'left'];
 
+const BELOW_HEADER_EDGES: readonly Edge[] = ['right', 'bottom', 'left'];
+
 /** 이만큼 스크롤하면 큰 제목이 상단 바에 가려진 것으로 봅니다 (px) */
 const TITLE_HIDDEN_AT = 40;
 
@@ -38,21 +48,24 @@ const TITLE_HIDDEN_AT = 40;
 export function Screen({
   title,
   subtitle,
-  progress,
+  journey,
   children,
   footer,
   onBack,
   barTitle,
   barRight,
   hero,
-  edges = ALL_EDGES,
+  edges = journey ? BELOW_HEADER_EDGES : ALL_EDGES,
 }: Props) {
   const [scrollY, setScrollY] = useState<'top' | 'moved' | 'titleHidden'>('top');
   // 일반 화면이 그려지면 첫 화면 준비가 끝난 것으로 보고 표지를 걷습니다.
   useMarkAppReady();
   return (
     <SafeAreaView edges={edges} className="flex-1 bg-bg">
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={journey?.headerHeight ?? 0}>
         {onBack ? (
           <TopBar
             onBack={onBack}
@@ -63,7 +76,7 @@ export function Screen({
         ) : null}
         <ScrollView
           className="flex-1"
-          contentContainerClassName={`items-center px-6 pb-8 ${onBack ? 'pt-3' : 'pt-10'}`}
+          contentContainerClassName={`items-center px-6 pb-8 ${onBack ? 'pt-3' : journey ? 'pt-5' : 'pt-10'}`}
           scrollEventThrottle={32}
           onScroll={(event) => {
             const y = event.nativeEvent.contentOffset.y;
@@ -75,10 +88,12 @@ export function Screen({
             {hero}
             {title ? (
               <View className="gap-2">
-                {progress ? <Text className="text-sm font-semibold text-brand-600">{progress}</Text> : null}
+                {journey ? (
+                  <Text className="text-base font-semibold text-brand-600">{journey.note}</Text>
+                ) : null}
                 <Text className="text-3xl font-bold text-fg">{title}</Text>
                 {/* 뒤로 가기가 없는 첫 화면(탭, 로그인)에만 손그림 밑줄을 둡니다 */}
-                {onBack || progress ? null : <TitleLine />}
+                {onBack || journey ? null : <TitleLine />}
                 {subtitle ? <Text className="text-base leading-6 text-muted">{subtitle}</Text> : null}
               </View>
             ) : null}
