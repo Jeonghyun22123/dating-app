@@ -6,7 +6,7 @@
 - **상태**: Zustand + TanStack Query
 - **백엔드**: Supabase (Auth, Postgres + PostGIS + pgvector, Realtime, Storage)
 - **분석**: PostHog
-- **웹 주소**: https://banhaljido.com (`main` 자동 배포, 예전 주소 https://dating-app-nu-virid.vercel.app)
+- **웹 주소**: https://banhaljido.com (`main` 자동 배포. Vercel 에서 `www.banhaljido.com` 이 기본이고 `banhaljido.com` 은 그쪽으로 이동. 예전 주소: `fideraapp.vercel.app`, `gyeoriapp.vercel.app`)
 
 ## 현재 상태 (2026-12-27)
 

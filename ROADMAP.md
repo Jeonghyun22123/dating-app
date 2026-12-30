@@ -82,7 +82,7 @@
 - (`supabase_phase6.sql`, Edge Function `delete-account`)
 
 배포
-- [x] Vercel 배포: **https://banhaljido.com** (`main` 에 올리면 자동 재배포). 2026-12-30 Vercel 에서 구매(1년, 자동 갱신), 로그인·메일 링크·아이폰 앱 확인 완료. 예전 주소 https://dating-app-nu-virid.vercel.app
+- [x] Vercel 배포: **https://banhaljido.com** (`main` 에 올리면 자동 재배포). 2026-12-30 Vercel 에서 구매(1년, 자동 갱신), 로그인·메일 링크·아이폰 앱 확인 완료. 예전 주소는 `fideraapp.vercel.app`, `gyeoriapp.vercel.app` (`dating-app-nu-virid.vercel.app` 은 더 이상 열리지 않음)
 - [x] `EXPO_PUBLIC_SITE_URL`, Supabase URL Configuration 등록 → 메일 인증·비밀번호 재설정 링크 정상 동작
 
 남은 일 (사용자 작업)
