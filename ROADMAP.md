@@ -5,7 +5,7 @@
 
 표기: ✅ 완료 · 🟡 코드는 있으나 조건 미충족 · ⬜ 예정
 
-마지막 갱신: 2026-12-30 — 상표 출원 완료(심사 대기), 오픈소스 라이선스 화면 추가
+마지막 갱신: 2026-12-30 — 상표 출원 완료(심사 대기), 도메인 banhaljido.com 연결, 오픈소스 라이선스 화면 추가
 
 ## 지금 상태
 
@@ -82,7 +82,7 @@
 - (`supabase_phase6.sql`, Edge Function `delete-account`)
 
 배포
-- [x] Vercel 배포: **https://dating-app-nu-virid.vercel.app** (`main` 에 올리면 자동 재배포)
+- [x] Vercel 배포: **https://banhaljido.com** (`main` 에 올리면 자동 재배포). 2026-12-30 Vercel 에서 구매(1년, 자동 갱신), 로그인·메일 링크·아이폰 앱 확인 완료. 예전 주소 https://dating-app-nu-virid.vercel.app
 - [x] `EXPO_PUBLIC_SITE_URL`, Supabase URL Configuration 등록 → 메일 인증·비밀번호 재설정 링크 정상 동작
 
 남은 일 (사용자 작업)
@@ -380,7 +380,7 @@ Edge Function: `moderate-photo`, `update-profile-embedding`, `admin-review-selfi
 - [ ] **심사 방식 확인**: 신규회원·사진수정 심사가 "관리자 직접 승인"인지 확인 (얼굴 비교 전까지 권장)
 - [ ] **Sightengine 사용량 한도** 확인, 필요하면 요금제 조정
 - [ ] **약관·개인정보처리방침** 법률 검토와 국외 이전 항목(Sightengine·OpenAI·PostHog) 보완
-- [ ] **앱 고유 ID·scheme·웹 주소** 변경: 지금은 예전 이름(`com.fidera.app`, `fidera`). 스토어에 올린 뒤에는 앱 고유 ID 를 바꿀 수 없으니 **출시 전에** 변경 (앱 이름·아이콘·상표 출원은 완료)
+- [ ] **앱 고유 ID·scheme** 변경 (웹 주소는 완료): 지금은 예전 이름(`com.fidera.app`, `fidera`). 스토어에 올린 뒤에는 앱 고유 ID 를 바꿀 수 없으니 **출시 전에** 변경 (앱 이름·아이콘·상표 출원은 완료)
 
 ## 결정이 필요한 것
 

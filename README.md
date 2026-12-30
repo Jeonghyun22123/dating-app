@@ -6,7 +6,7 @@
 - **상태**: Zustand + TanStack Query
 - **백엔드**: Supabase (Auth, Postgres + PostGIS + pgvector, Realtime, Storage)
 - **분석**: PostHog
-- **웹 주소**: https://dating-app-nu-virid.vercel.app (`main` 자동 배포)
+- **웹 주소**: https://banhaljido.com (`main` 자동 배포, 예전 주소 https://dating-app-nu-virid.vercel.app)
 
 ## 현재 상태 (2026-12-27)
 
@@ -128,11 +128,12 @@ npx supabase functions deploy delete-account --use-api
 1. https://vercel.com 에 GitHub 계정으로 가입 → **Add New → Project** → 이 저장소 선택
 2. 설정은 `vercel.json` 에 들어 있어 그대로 두고, **Environment Variables** 에 추가:
    - `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` (`.env.local` 과 같은 값)
-   - `EXPO_PUBLIC_SITE_URL` = 배포 주소 (첫 배포 후 받은 주소, 예: `https://dating-app.vercel.app`) → 넣은 뒤 **Redeploy**
+   - `EXPO_PUBLIC_SITE_URL` = 배포 주소 (첫 배포 후 받은 주소, 지금은 `https://banhaljido.com`) → 넣은 뒤 **Redeploy**
    - (선택) `EXPO_PUBLIC_POSTHOG_KEY`
 3. Supabase > **Authentication > URL Configuration**
    - Site URL: 배포 주소
    - Redirect URLs: `배포주소/**` 와 개발용 `http://localhost:8081/**`
+   - 아이폰 앱을 설치하는 맥의 `.env.local` 에도 같은 `EXPO_PUBLIC_SITE_URL` 을 넣으면 메일 링크가 배포 주소로 열립니다
 4. 휴대폰에서 배포 주소를 열고 **홈 화면에 추가**하면 앱처럼 실행됩니다 (PWA).
 
 `main` 에 올라간 코드는 Vercel 이 자동으로 다시 배포합니다.
