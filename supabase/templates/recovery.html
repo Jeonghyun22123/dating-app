@@ -12,8 +12,8 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#fbfaf5" style="background-color:#fbfaf5;">
 <tr><td align="center" style="padding:32px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;">
-<tr><td style="padding:0 4px 20px;">
-<a href="https://www.banhaljido.com" style="text-decoration:none;color:#2e241f;font-size:20px;font-weight:700;"><img src="https://www.banhaljido.com/email/logo.png" width="121" height="36" alt="반할지도" style="display:block;border:0;width:121px;height:36px;"></a>
+<tr><td style="padding:0 0 12px;">
+<a href="https://www.banhaljido.com" style="text-decoration:none;color:#2e241f;font-size:20px;font-weight:700;"><img src="https://www.banhaljido.com/email/logo-badge.png" width="141" height="52" alt="반할지도" style="display:block;border:0;width:141px;height:52px;"></a>
 </td></tr>
 <tr><td bgcolor="#ffffff" style="background-color:#ffffff;border:1px solid #e0d8ca;border-radius:20px;overflow:hidden;">
 <img src="https://www.banhaljido.com/email/reset.jpg" width="520" alt="" style="display:block;border:0;width:100%;height:auto;border-radius:19px 19px 0 0;">
@@ -21,9 +21,10 @@
 <tr><td style="padding:28px 28px 32px;color:#2e241f;word-break:keep-all;">
 <h1 style="margin:0 0 12px;font-size:24px;line-height:1.4;font-weight:700;color:#2e241f;">새 비밀번호를 정해 주세요</h1>
 <p style="margin:0 0 24px;font-size:16px;line-height:1.65;color:#685b51;">비밀번호 재설정 요청을 받았어요. 아래 버튼을 눌러 계속해 주세요.</p>
+<!-- 네이버 다크 모드는 배경색을 지우므로 버튼을 그림으로 넣습니다. 글자를 바꾸려면 그림도 다시 만들어야 합니다 -->
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td align="center" bgcolor="#c4492d" style="background-color:#c4492d;border-radius:14px;">
-<a href="{{ .ConfirmationURL }}" style="display:block;padding:16px 20px;font-size:16px;line-height:1.5;font-weight:700;color:#ffffff;text-decoration:none;">새 비밀번호 정하기</a>
+<tr><td align="center">
+<a href="{{ .ConfirmationURL }}" style="display:block;font-size:16px;line-height:1.5;font-weight:700;color:#ac3c24;text-decoration:underline;"><img src="https://www.banhaljido.com/email/button-reset.png" width="280" alt="새 비밀번호 정하기" style="display:block;border:0;width:100%;max-width:280px;height:auto;margin:0 auto;"></a>
 </td></tr>
 </table>
 <p style="margin:24px 0 0;font-size:14px;line-height:1.65;color:#786c62;">링크는 한 번만 쓸 수 있고, 시간이 지나면 만료돼요. 직접 요청하지 않았다면 이 메일을 무시해 주세요. 비밀번호는 바뀌지 않아요.</p>

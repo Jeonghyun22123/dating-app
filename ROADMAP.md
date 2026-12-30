@@ -174,7 +174,8 @@
 
 ### 추가 · 인증 메일 한글 디자인 (2026-12-30)
 - 가입 인증·비밀번호 재설정 메일 본문(`supabase/templates/`)과 그림(`public/email/`) 제작
-- [ ] (사용자) 메일 발송 서비스에 `banhaljido.com` 연결 → Supabase SMTP 설정 → 템플릿 붙여넣기 → 실제 메일 확인
+- [x] (사용자) Resend 에 `banhaljido.com` 연결, Supabase SMTP 설정, 실제 메일 도착 확인
+- [ ] (사용자) 네이버 다크 모드용으로 고친 템플릿 2개를 Supabase 에 다시 붙여넣기
 
 ### 이전 기록 · 피데라 이름·로고와 시작 표지
 - 앱 이름 **피데라 (FIDERA)**: fides(신뢰) + era(시대). 이전 이름 모먼트·결이는 9류에 비슷한 상표가 있어 변경. 로고·아이콘은 벡터로 그림 (`assets/brand/`, 선 데이터는 `src/features/brand/paths.ts`, 아이콘 PNG 는 `node scripts/build-brand.mjs` 로 다시 만듦)
