@@ -7,6 +7,8 @@ import { queryClient } from './query-client';
 import { supabase } from './supabase';
 
 export const PASSWORD_MIN = 8;
+/** 메일로 보내는 숫자의 자릿수. Supabase > Authentication > Providers > Email 의 Email OTP Length 와 같아야 합니다. */
+export const EMAIL_CODE_LENGTH = 6;
 
 export function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -32,7 +34,10 @@ export function authErrorMessage(error: { message?: string; code?: string } | nu
     return '이메일 또는 비밀번호가 올바르지 않습니다.';
   }
   if (code === 'email_not_confirmed' || /email not confirmed/i.test(message)) {
-    return '이메일 인증이 완료되지 않았습니다. 메일함의 인증 링크를 눌러 주세요.';
+    return '이메일 인증이 완료되지 않았습니다. 메일로 받은 숫자를 입력해 주세요.';
+  }
+  if (code === 'otp_expired' || /token has expired or is invalid/i.test(message)) {
+    return '숫자가 맞지 않거나 시간이 지났어요. 가장 최근에 온 메일의 숫자인지 확인해 주세요.';
   }
   if (code === 'user_already_exists' || /already registered/i.test(message)) {
     return '이미 가입된 이메일입니다. 로그인해 주세요.';
@@ -54,7 +59,7 @@ export function authErrorMessage(error: { message?: string; code?: string } | nu
 }
 
 /**
- * 메일 속 링크(가입 인증, 비밀번호 재설정)를 누른 뒤 돌아올 주소.
+ * 메일 속 링크로 돌아올 주소. 지금은 링크 대신 숫자 6자리를 쓰지만, 예전에 보낸 메일의 링크도 열리도록 함께 보냅니다.
  * 배포 주소(EXPO_PUBLIC_SITE_URL)가 있으면 그 주소, 없으면 지금 열린 웹 주소, 앱이면 앱 주소.
  * 어느 것이든 Supabase > Authentication > URL Configuration 의 Redirect URLs 에 등록되어 있어야 합니다.
  */
@@ -81,6 +86,28 @@ export async function signUp(email: string, password: string): Promise<'confirm_
   return data.session ? 'signed_in' : 'confirm_email';
 }
 
+/** 메일로 받은 숫자를 어디에 쓰는지 */
+export type EmailCodePurpose = 'signup' | 'recovery';
+
+/**
+ * 메일로 받은 숫자를 확인합니다. 맞으면 바로 로그인되고,
+ * recovery 는 PASSWORD_RECOVERY 이벤트가 함께 와서 새 비밀번호 화면이 열립니다 (app-providers.tsx).
+ */
+export async function verifyEmailCode(email: string, code: string, purpose: EmailCodePurpose) {
+  const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code, type: purpose });
+  if (error) throw error;
+}
+
+export async function resendEmailCode(email: string, purpose: EmailCodePurpose) {
+  if (purpose === 'recovery') return requestPasswordReset(email);
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: email.trim(),
+    options: { emailRedirectTo: authRedirectUrl() },
+  });
+  if (error) throw error;
+}
+
 /** 비밀번호 재설정 메일 보내기. 가입되지 않은 이메일이어도 똑같이 성공으로 보입니다 (가입 여부 노출 방지). */
 export async function requestPasswordReset(email: string) {
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
@@ -89,7 +116,7 @@ export async function requestPasswordReset(email: string) {
   if (error) throw error;
 }
 
-/** 로그인된(또는 재설정 링크로 들어온) 상태에서 새 비밀번호로 바꿉니다. */
+/** 로그인된(또는 재설정 숫자를 확인한) 상태에서 새 비밀번호로 바꿉니다. */
 export async function updatePassword(password: string) {
   const { error } = await supabase.auth.updateUser({ password });
   if (error) throw error;

@@ -10,11 +10,11 @@ type Props = {
   subtitle: string;
   onDone: () => void;
   onBack?: () => void;
-  /** 재설정 링크로 들어온 경우의 보조 버튼 (예: 로그아웃) */
+  /** 재설정 중일 때의 보조 버튼 (예: 로그아웃) */
   secondary?: { title: string; onPress: () => void };
 };
 
-/** 새 비밀번호 입력 (설정의 비밀번호 변경, 메일 링크로 들어온 비밀번호 재설정 공용). */
+/** 새 비밀번호 입력 (설정의 비밀번호 변경, 메일 숫자를 확인한 뒤의 비밀번호 재설정 공용). */
 export function NewPasswordScreen({ title, subtitle, onDone, onBack, secondary }: Props) {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -23,7 +23,8 @@ export function NewPasswordScreen({ title, subtitle, onDone, onBack, secondary }
   const [done, setDone] = useState(false);
 
   async function handleSave() {
-    if (password.length < PASSWORD_MIN) return setError(`비밀번호는 ${PASSWORD_MIN}자 이상으로 설정해 주세요.`);
+    if (password.length < PASSWORD_MIN)
+      return setError(`비밀번호는 ${PASSWORD_MIN}자 이상으로 설정해 주세요.`);
     if (password !== confirm) return setError('비밀번호가 서로 일치하지 않습니다.');
     setError(null);
     setSaving(true);

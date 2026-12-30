@@ -174,8 +174,9 @@
 
 ### 추가 · 인증 메일 한글 디자인 (2026-12-30)
 - 가입 인증·비밀번호 재설정 메일 본문(`supabase/templates/`)과 그림(`public/email/`) 제작
+- 가입 인증·비밀번호 재설정을 링크 대신 **숫자 6자리 입력**으로 변경 (앱에서 가입하다 웹으로 넘어가지 않도록)
 - [x] (사용자) Resend 에 `banhaljido.com` 연결, Supabase SMTP 설정, 실제 메일 도착 확인
-- [ ] (사용자) 네이버 다크 모드용으로 고친 템플릿 2개를 Supabase 에 다시 붙여넣기
+- [ ] (사용자) 숫자 6자리용 템플릿 2개를 Supabase 에 붙여넣고 Email OTP Length 6 · Expiration 1800 확인
 
 ### 이전 기록 · 피데라 이름·로고와 시작 표지
 - 앱 이름 **피데라 (FIDERA)**: fides(신뢰) + era(시대). 이전 이름 모먼트·결이는 9류에 비슷한 상표가 있어 변경. 로고·아이콘은 벡터로 그림 (`assets/brand/`, 선 데이터는 `src/features/brand/paths.ts`, 아이콘 PNG 는 `node scripts/build-brand.mjs` 로 다시 만듦)
@@ -304,7 +305,6 @@ Edge Function: `moderate-photo`, `update-profile-embedding`, `admin-review-selfi
 ### Phase 10 · 앱 출시 ⬜
 - 푸시 알림 (새 매칭, 새 메시지, 받은 시그널) — 설정의 수신 여부(`notification_prefs`) 확인 후 발송
 - EAS Build, iOS·Android 실기기 테스트
-- 메일 인증·비밀번호 재설정 링크로 앱이 열리게 하기 (앱 전용 주소)
 - **애플 로그인 추가** (iOS 심사 필수) + 앱에서 카카오·구글 간편가입 동작 확인
 - **화면 캡처·녹화 막기** (`expo-screen-capture`, 앱에서만 가능하고 웹은 불가능)
   - 막을 화면: 둘러보기, 상대 프로필, 사진 크게 보기, 채팅방

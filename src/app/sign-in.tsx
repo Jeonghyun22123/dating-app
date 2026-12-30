@@ -3,10 +3,11 @@ import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { TextLink } from '@/components/ui/text-link';
+import { EmailCodeScreen } from '@/features/account/email-code-screen';
 import { SocialButtons } from '@/features/social/social-buttons';
 import { ErrorText, Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
-import { authErrorMessage, isValidEmail, signIn } from '@/lib/auth';
+import { authErrorMessage, isValidEmail, resendEmailCode, signIn } from '@/lib/auth';
 import { BrandLogo } from '@/components/ui/brand-logo';
 import { Illustration } from '@/components/ui/illustration';
 
@@ -15,6 +16,8 @@ export default function SignInScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // 가입만 하고 메일 인증을 마치지 않은 계정이면 숫자 입력 화면으로 이어 줍니다.
+  const [verifying, setVerifying] = useState<string | null>(null);
 
   async function handleSubmit() {
     if (!isValidEmail(email)) return setError('이메일 주소를 정확히 입력해 주세요.');
@@ -25,10 +28,19 @@ export default function SignInScreen() {
       await signIn(email, password);
       // 성공하면 세션이 바뀌면서 _layout 의 가드가 알아서 다음 화면으로 보냅니다.
     } catch (e) {
+      if ((e as { code?: string }).code === 'email_not_confirmed') {
+        // 방금 보낸 메일이 있으면 다시 보내기가 거절되는데, 그때는 그 메일의 숫자를 쓰면 됩니다.
+        await resendEmailCode(email, 'signup').catch(() => {});
+        return setVerifying(email.trim());
+      }
       setError(authErrorMessage(e as { message?: string; code?: string }));
     } finally {
       setLoading(false);
     }
+  }
+
+  if (verifying) {
+    return <EmailCodeScreen email={verifying} purpose="signup" onBack={() => setVerifying(null)} />;
   }
 
   return (

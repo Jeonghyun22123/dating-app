@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
 import { TextLink } from '@/components/ui/text-link';
+import { EmailCodeScreen } from '@/features/account/email-code-screen';
 import { SocialButtons } from '@/features/social/social-buttons';
 import { ErrorText, Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
@@ -37,18 +37,7 @@ export default function SignUpScreen() {
     }
   }
 
-  if (sentTo) {
-    return (
-      <Screen
-        title="메일함을 확인해 주세요"
-        subtitle={`${sentTo} 로 인증 메일을 보냈어요. 메일의 링크를 누르면 가입이 완료됩니다.`}>
-        <Text className="text-sm leading-5 text-muted">
-          메일이 보이지 않으면 스팸함을 확인해 주세요. 이미 가입된 이메일이라면 메일이 오지 않을 수 있어요.
-        </Text>
-        <TextLink label="로그인 화면으로" href="/sign-in" />
-      </Screen>
-    );
-  }
+  if (sentTo) return <EmailCodeScreen email={sentTo} purpose="signup" onBack={() => setSentTo(null)} />;
 
   return (
     <Screen hero={<BrandLogo width={150} />} title="회원가입" subtitle="만 19세 이상만 가입할 수 있어요.">

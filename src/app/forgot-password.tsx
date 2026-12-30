@@ -3,11 +3,11 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { ErrorText, Screen } from '@/components/ui/screen';
-import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
+import { EmailCodeScreen } from '@/features/account/email-code-screen';
 import { authErrorMessage, isValidEmail, requestPasswordReset } from '@/lib/auth';
 
-/** 비밀번호 찾기: 가입한 이메일로 재설정 링크를 보냅니다. */
+/** 비밀번호 찾기: 가입한 이메일로 재설정용 숫자 6자리를 보냅니다. */
 export default function ForgotPasswordScreen() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -30,29 +30,17 @@ export default function ForgotPasswordScreen() {
     }
   }
 
-  if (sentTo) {
-    return (
-      <Screen
-        title="메일함을 확인해 주세요"
-        subtitle={`${sentTo} 로 비밀번호 재설정 링크를 보냈어요. 링크를 누르면 새 비밀번호를 정할 수 있어요.`}
-        onBack={back}>
-        <Text className="text-sm leading-5 text-subtle">
-          가입한 이메일이 아니면 메일이 가지 않아요. 메일이 보이지 않으면 스팸함을 확인해 주세요.
-        </Text>
-        <Button title="로그인 화면으로" variant="secondary" onPress={back} />
-      </Screen>
-    );
-  }
+  if (sentTo) return <EmailCodeScreen email={sentTo} purpose="recovery" onBack={() => setSentTo(null)} />;
 
   return (
     <Screen
       title="비밀번호 찾기"
-      subtitle="가입한 이메일을 입력하면 비밀번호를 다시 정할 수 있는 링크를 보내드려요."
+      subtitle="가입한 이메일을 입력하면 비밀번호를 다시 정할 수 있는 숫자 6자리를 보내드려요."
       onBack={back}
       footer={
         <>
           <ErrorText>{error}</ErrorText>
-          <Button title="재설정 링크 보내기" onPress={handleSend} loading={sending} />
+          <Button title="숫자 받기" onPress={handleSend} loading={sending} />
         </>
       }>
       <TextField

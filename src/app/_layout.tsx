@@ -105,7 +105,7 @@ function RootNavigator() {
     );
   }
 
-  // 비밀번호 재설정 메일의 링크로 들어왔으면 새 비밀번호부터 정합니다.
+  // 비밀번호 재설정 메일의 숫자를 확인했으면 새 비밀번호부터 정합니다.
   if (session && recovering) {
     return (
       <NewPasswordScreen

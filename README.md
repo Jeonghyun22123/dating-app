@@ -133,7 +133,7 @@ npx supabase functions deploy delete-account --use-api
 3. Supabase > **Authentication > URL Configuration**
    - Site URL: 배포 주소
    - Redirect URLs: `배포주소/**` 와 개발용 `http://localhost:8081/**`
-   - 아이폰 앱을 설치하는 맥의 `.env.local` 에도 같은 `EXPO_PUBLIC_SITE_URL` 을 넣으면 메일 링크가 배포 주소로 열립니다
+   - 아이폰 앱을 설치하는 맥의 `.env.local` 에도 같은 `EXPO_PUBLIC_SITE_URL` 을 넣습니다
 4. 휴대폰에서 배포 주소를 열고 **홈 화면에 추가**하면 앱처럼 실행됩니다 (PWA).
 
 `main` 에 올라간 코드는 Vercel 이 자동으로 다시 배포합니다.
@@ -148,9 +148,11 @@ Supabase > **Authentication > Emails** 에 붙여넣고 저장합니다.
 | Confirm signup | `supabase/templates/confirmation.html` | `[반할지도] 이메일을 인증해 주세요` |
 | Reset password | `supabase/templates/recovery.html` | `[반할지도] 새 비밀번호를 정해 주세요` |
 
-- `{{ .ConfirmationURL }}` 은 Supabase 가 실제 링크로 바꾸는 자리이므로 지우지 마세요.
+- `{{ .Token }}` 은 Supabase 가 숫자 6자리로 바꾸는 자리이므로 지우지 마세요. 앱에 이 숫자를 입력해 인증합니다 (`src/features/account/email-code-screen.tsx`).
+- Supabase > Authentication > Providers > **Email** 에서 **Email OTP Length 6**, **Email OTP Expiration 1800**(30분)으로 맞춥니다.
+- `{{ .ConfirmationURL }}`(링크)은 넣지 않습니다. 앱에서 가입하던 사람이 웹으로 넘어가고, 메일 서비스가 링크를 미리 열면 숫자가 만료됩니다.
 - 그림은 `public/email/` 에 있고 배포된 웹 주소에서 불러옵니다 (파일 이름을 바꾸거나 지우면 이미 보낸 메일의 그림도 깨집니다).
-- 버튼과 로고는 그림입니다. 네이버 메일 다크 모드가 배경색을 지워도 보이게 하기 위해서입니다.
+- 로고는 그림입니다. 네이버 메일 다크 모드가 배경색을 지워도 보이게 하기 위해서입니다.
 - 메일은 Resend(무료: 하루 100통)로 `noreply@banhaljido.com` 에서 보냅니다. 무료 요금제의 새 Supabase 프로젝트는 SMTP 를 연결해야 템플릿을 고칠 수 있습니다.
 
 ### Phase 7 (하트 · 스포트라이트 · 하루 횟수 제한 · 받은 관심)
