@@ -138,6 +138,20 @@ npx supabase functions deploy delete-account --use-api
 
 `main` 에 올라간 코드는 Vercel 이 자동으로 다시 배포합니다.
 
+## 인증 메일 디자인
+
+가입 인증과 비밀번호 재설정 메일의 본문은 `supabase/templates/` 에 있습니다. 파일을 고쳐도 자동으로 반영되지 않으므로
+Supabase > **Authentication > Emails** 에 붙여넣고 저장합니다.
+
+| 템플릿 | 파일 | 제목 |
+| --- | --- | --- |
+| Confirm signup | `supabase/templates/confirmation.html` | `[반할지도] 이메일을 인증해 주세요` |
+| Reset password | `supabase/templates/recovery.html` | `[반할지도] 새 비밀번호를 정해 주세요` |
+
+- `{{ .ConfirmationURL }}` 은 Supabase 가 실제 링크로 바꾸는 자리이므로 지우지 마세요.
+- 그림은 `public/email/` 에 있고 배포된 웹 주소에서 불러옵니다 (파일 이름을 바꾸거나 지우면 이미 보낸 메일의 그림도 깨집니다).
+- 무료 요금제의 새 프로젝트는 직접 연결한 메일 발송 서비스(SMTP)가 있어야 템플릿을 고칠 수 있습니다.
+
 ### Phase 7 (하트 · 스포트라이트 · 하루 횟수 제한 · 받은 관심)
 
 SQL Editor 에 [`supabase_phase7.sql`](./supabase_phase7.sql) 실행 (**필수**). 결제 전이라 하트와 프리미엄은

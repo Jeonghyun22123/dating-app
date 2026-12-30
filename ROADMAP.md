@@ -172,6 +172,10 @@
 - 목록은 `node scripts/build-licenses.mjs` 로 만듦 (패키지를 바꾸면 다시 실행)
 - 쓰지 않는 아이콘 글꼴 18종을 빼서 웹·앱 용량이 각각 약 4MB 줄어듦
 
+### 추가 · 인증 메일 한글 디자인 (2026-12-30)
+- 가입 인증·비밀번호 재설정 메일 본문(`supabase/templates/`)과 그림(`public/email/`) 제작
+- [ ] (사용자) 메일 발송 서비스에 `banhaljido.com` 연결 → Supabase SMTP 설정 → 템플릿 붙여넣기 → 실제 메일 확인
+
 ### 이전 기록 · 피데라 이름·로고와 시작 표지
 - 앱 이름 **피데라 (FIDERA)**: fides(신뢰) + era(시대). 이전 이름 모먼트·결이는 9류에 비슷한 상표가 있어 변경. 로고·아이콘은 벡터로 그림 (`assets/brand/`, 선 데이터는 `src/features/brand/paths.ts`, 아이콘 PNG 는 `node scripts/build-brand.mjs` 로 다시 만듦)
 - 색상: 따뜻한 크림·숯색 바탕 + 테라코타 강조색 (테마: 크림 / 다크 / 블랙 & 코랄)
