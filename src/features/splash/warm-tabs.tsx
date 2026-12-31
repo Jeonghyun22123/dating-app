@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { useMatches } from '@/features/chat/api';
+import { useTodayQuestion } from '@/features/matchmaker/api';
 import { photoSource, useMyPhotos } from '@/features/photos/api';
 import { useReceivedSignals } from '@/features/signals/api';
 import { useTrustBreakdown } from '@/features/trust/trust-card';
@@ -43,7 +44,10 @@ export function WarmTabs({ userId }: { userId: string }) {
   const trust = useTrustBreakdown(userId);
   const wallet = useWallet();
 
-  const dataDone = [matches, signals, photos, trust, wallet].every((q) => !q.isPending);
+  // 홈 카드 아래의 오늘의 질문. 나중에 도착하면 카드 크기가 갑자기 바뀌므로 함께 기다립니다.
+  const today = useTodayQuestion(userId);
+
+  const dataDone = [today, matches, signals, photos, trust, wallet].every((q) => !q.isPending);
 
   // 한 번 시작하면 끝까지: 도중에 데이터가 바뀌어도 기다림이 다시 늘어나지 않게 처음 받은 목록만 씁니다.
   const [urls, setUrls] = useState<string[] | null>(null);

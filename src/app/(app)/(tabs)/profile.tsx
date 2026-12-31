@@ -11,6 +11,7 @@ import { Text } from '@/components/ui/text';
 import { TitleLine } from '@/components/ui/title-line';
 import { IconButton } from '@/components/ui/top-bar';
 import { calculateAge } from '@/features/identity/adult-verification';
+import { useMyAnswers } from '@/features/matchmaker/api';
 import { useMyPhotos } from '@/features/photos/api';
 import { refreshMyProfile, useMyProfile } from '@/features/profile/api';
 import { PURPOSES } from '@/features/profile/constants';
@@ -44,6 +45,7 @@ export default function MyProfileScreen() {
       }
     }, [refetchWallet, refetchPhotos, userId]),
   );
+  const { data: answers } = useMyAnswers(profile?.id);
   const { data: trust } = useTrustBreakdown(profile?.id);
 
   if (!profile) {
@@ -156,6 +158,17 @@ export default function MyProfileScreen() {
       ) : null}
 
       <View className={`overflow-hidden ${CARD}`}>
+        {/* DB 에 아직 기능이 없으면 null 이라 숨깁니다 */}
+        {answers ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/matchmaker')}
+            className="flex-row items-center gap-3 border-b border-line px-4 py-4 active:bg-field">
+            <Ionicons name="chatbubble-ellipses-outline" size={22} color={colors.brand} />
+            <Text className="flex-1 text-base font-semibold text-fg">내 주선자</Text>
+            <Ionicons name="chevron-forward" size={18} color={colors.subtle} />
+          </Pressable>
+        ) : null}
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push('/wallet')}

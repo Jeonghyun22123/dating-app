@@ -37,6 +37,8 @@ export const AnalyticsEvent = {
   InterviewQuestionViewed: 'interview_question_viewed',
   InterviewQuestionAnswered: 'interview_question_answered',
   InterviewCompleted: 'interview_completed',
+  /** 제안한 문장을 소개에 더했는지 */
+  IntroSentenceDecided: 'intro_sentence_decided',
 } as const;
 
 export type AnalyticsEventName = (typeof AnalyticsEvent)[keyof typeof AnalyticsEvent];

@@ -219,6 +219,20 @@ npx supabase functions deploy matchmaker-write update-profile-embedding --use-ap
 - 하루 AI 사용 한도(회원 5번, 전체 300번)와 AI 안내문 버전은 `app_settings` 의 `matchmaker` 값에서 바꿉니다.
 - 모델은 시크릿 `MATCHMAKER_MODEL` 로 바꿉니다 (비워두면 `claude-haiku-5-5`).
 
+### AI 주선자 2단계 (오늘의 질문 · 내 주선자)
+
+1. SQL Editor 에 [`supabase_matchmaker_2.sql`](./supabase_matchmaker_2.sql) 전체를 붙여넣고 실행 (1단계 SQL 이 먼저 실행되어 있어야 합니다)
+2. 함수 다시 배포
+
+```bash
+npx supabase functions deploy matchmaker-write --use-api
+```
+
+3. 새 앱을 배포한 **뒤에** [`supabase_matchmaker_2_notice.sql`](./supabase_matchmaker_2_notice.sql) 실행 → 전에 AI 사용에 동의한 회원도 새 안내를 보고 다시 동의
+
+- SQL 을 실행하기 전에는 홈의 질문과 프로필의 '내 주선자' 메뉴가 보이지 않습니다.
+- 질문은 `interview_questions` 표에서 `kind = 'daily'` 인 줄입니다. 그만 묻고 싶은 질문은 `is_active` 를 `false` 로 바꿉니다 (지우면 회원의 답변도 지워집니다).
+
 ## 구조
 
 ```
@@ -231,7 +245,8 @@ src/
   features/
     identity/     성인 검증 로직(adult-verification.ts), 본인확인 수단 경계(identity-provider.ts)
     onboarding/   온보딩 화면 (기본 정보 질문 7개 → 동네 → AI 안내·인터뷰·소개 → 사진 → 셀카 → 완료, 위쪽은 지도 길)
-    matchmaker/   AI 주선자: 인터뷰 상태·답변·소개 초안(api.ts), AI 사용 안내문(ai-notice.tsx)
+    matchmaker/   AI 주선자: 인터뷰 상태·답변·소개 초안(api.ts), AI 사용 안내문(ai-notice.tsx),
+                  오늘의 질문(today-bar.tsx), 소개에 문장 더하기(suggest-sentence.tsx)
     profile/      프로필 조회·저장·위치·임베딩 요청
     photos/       사진 선택·압축·업로드·검수 요청, 셀카 제출
     discover/     추천 목록, 관심 표현/넘기기
@@ -280,6 +295,7 @@ supabase_spatial_ref_sys_fix.sql  좌표계 표 쓰기 차단
 supabase_message_rate_limit.sql   메시지 도배 방지
 supabase_photo_privacy.sql    사진 열람 범위 좁히기
 supabase_matchmaker_1.sql     AI 주선자 1단계 (AI 동의 · 인터뷰 답변 · 소개 초안 · 횟수 제한)
+supabase_matchmaker_2.sql     AI 주선자 2단계 (오늘의 질문 · 답변 모아 보기와 삭제)
 supabase_matchmaker_1_terms.sql  개인정보 안내 새 버전 (앱 배포 뒤에 실행)
 supabase_seed_test_users.sql  개발용 가짜 프로필
 supabase_seed_reset.sql       개발용: 가짜 프로필 테스트 기록 초기화

@@ -22,6 +22,8 @@ import { DeckSkeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { refreshDiscover, swipeProfile, useDiscover, type DiscoverProfile } from '@/features/discover/api';
 import { DeckCard, type DeckAction } from '@/features/discover/deck-card';
+import { useTodayQuestion } from '@/features/matchmaker/api';
+import { TodayBar } from '@/features/matchmaker/today-bar';
 import { photoSource } from '@/features/photos/api';
 import { useMyProfile } from '@/features/profile/api';
 import {
@@ -414,10 +416,13 @@ export default function DiscoverScreen() {
   const quota = useSwipeQuota();
   // 이 탭으로 돌아올 때마다 남은 횟수를 새로 받아옵니다 (관리자가 기준을 바꾼 경우, 자정이 지난 경우 등).
   const { refetch: refetchQuota } = quota;
+  const userId = me?.id;
+  const { refetch: refetchToday } = useTodayQuestion(userId);
   useFocusEffect(
     useCallback(() => {
       refetchQuota();
-    }, [refetchQuota]),
+      if (userId) refetchToday();
+    }, [refetchQuota, refetchToday, userId]),
   );
   // 무료 회원이 오늘 횟수를 다 쓰면 카드 대신 안내 화면을 보여줍니다.
   const outOfSwipes = !!quota.data && !quota.data.unlimited && (quota.data.remaining ?? 0) <= 0;
@@ -470,7 +475,6 @@ export default function DiscoverScreen() {
     const remaining = deck.length - 1;
     // 남은 횟수는 저장 후 서버 값으로만 바꿉니다. 나에게 먼저 관심을 보낸 사람은 횟수에서 빠지는데
     // 앱은 그 여부를 모르므로, 미리 줄이면 숫자가 줄었다가 되돌아옵니다.
-    const userId = me?.id;
     try {
       const matchId = await swipeProfile(profile.id, action);
       track(action === 'like' ? AnalyticsEvent.SwipeLike : AnalyticsEvent.SwipePass);
@@ -576,6 +580,8 @@ export default function DiscoverScreen() {
             )}
           </View>
         )}
+
+        {me && !discover.isPending ? <TodayBar userId={me.id} /> : null}
 
         {error ? (
           <View pointerEvents="none" className="absolute left-4 right-4 top-16 items-center">

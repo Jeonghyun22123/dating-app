@@ -38,6 +38,15 @@ export type Interview = {
   remaining: number;
 };
 
+/** 내 주선자 화면의 질문 하나. answer 가 null 이면 아직 답하지 않은 질문입니다 */
+export type MyAnswer = InterviewQuestion & {
+  kind: 'signup' | 'daily';
+  is_active: boolean;
+  answer: InterviewAnswer | null;
+};
+
+export type TodayQuestion = { id: string; question: string };
+
 const interviewKey = (userId: string | undefined) => ['interview', userId] as const;
 
 /** 내 인터뷰 상태. DB 에 아직 기능이 없으면(SQL 실행 전) null 이라 가입이 인터뷰 없이 이어집니다. */
@@ -52,6 +61,56 @@ export function useInterview(userId: string | undefined) {
       return data as Interview | null;
     },
   });
+}
+
+const answersKey = (userId: string | undefined) => ['my-answers', userId] as const;
+const todayKey = (userId: string | undefined) => ['today-question', userId] as const;
+
+/** 내 주선자의 질문과 답변. DB 에 아직 기능이 없으면(SQL 실행 전) null */
+export function useMyAnswers(userId: string | undefined) {
+  return useQuery({
+    queryKey: answersKey(userId),
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('my_answers');
+      if (error?.code === 'PGRST202') return null;
+      if (error) throw error;
+      return data as MyAnswer[] | null;
+    },
+  });
+}
+
+/** 오늘의 질문. 답했거나 건너뛰었거나 DB 에 아직 기능이 없으면 null */
+export function useTodayQuestion(userId: string | undefined) {
+  return useQuery({
+    queryKey: todayKey(userId),
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('today_question');
+      if (error?.code === 'PGRST202') return null;
+      if (error) throw error;
+      return data as TodayQuestion | null;
+    },
+  });
+}
+
+/** 오늘은 그만 보기. 화면에서 먼저 치우고 저장합니다 (실패하면 다음에 열 때 다시 보입니다). */
+export async function skipTodayQuestion(userId: string) {
+  queryClient.setQueryData(todayKey(userId), null);
+  await supabase.rpc('skip_today_question');
+}
+
+/** 답변이 바뀐 뒤 내 주선자 목록과 홈의 오늘의 질문을 새로 읽습니다. */
+export async function refreshAnswers(userId: string) {
+  queryClient.invalidateQueries({ queryKey: todayKey(userId) });
+  await queryClient.invalidateQueries({ queryKey: answersKey(userId) });
+}
+
+export async function deleteAnswer(userId: string, questionId: string) {
+  const { error } = await supabase.rpc('delete_interview_answer', { p_question: questionId });
+  if (error) throw error;
+  queryClient.invalidateQueries({ queryKey: interviewKey(userId) });
+  await refreshAnswers(userId);
 }
 
 /** 서버 함수들은 바뀐 뒤의 내 상태를 통째로 돌려주므로 그대로 화면에 반영합니다. */
@@ -104,6 +163,17 @@ export async function writeIntro(userId: string) {
   await queryClient.invalidateQueries({ queryKey: interviewKey(userId) });
   if (limited) throw new AiLimitError();
   if (error) throw error;
+}
+
+/** 답변 하나로 소개에 더할 문장을 받습니다. AI 를 쓸 수 없으면 고른 보기로 만든 기본 문장이 옵니다. */
+export async function writeSentence(userId: string, questionId: string) {
+  const { data, error } = await supabase.functions.invoke<{ source: 'ai' | 'fallback'; sentence?: string }>(
+    'matchmaker-write',
+    { body: { mode: 'sentence', question_id: questionId } },
+  );
+  await queryClient.invalidateQueries({ queryKey: interviewKey(userId) });
+  if (error || typeof data?.sentence !== 'string') throw error ?? new Error('no_sentence');
+  return { source: data.source, sentence: data.sentence };
 }
 
 export function answerOf(interview: Interview, questionId: string) {
