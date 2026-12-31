@@ -15,12 +15,13 @@ import {
   type PhotoWithUrl,
   photoSource,
 } from '@/features/photos/api';
+import { TILE_GAP, type TileSize, useTileSize } from '@/features/photos/tile-size';
 import { useThemeColors } from '@/theme/theme-view';
 
-function PhotoTile({ photo, onDelete }: { photo: PhotoWithUrl; onDelete: () => void }) {
+function PhotoTile({ photo, size, onDelete }: { photo: PhotoWithUrl; size: TileSize; onDelete: () => void }) {
   const pending = photo.moderation_status === 'pending';
   return (
-    <View className="aspect-square w-[31%] overflow-hidden rounded-xl bg-field">
+    <View style={size} className="overflow-hidden rounded-xl bg-field">
       {photo.url ? (
         <Image source={photoSource(photo.url)} transition={150} style={{ flex: 1 }} contentFit="cover" />
       ) : null}
@@ -51,6 +52,7 @@ export function PhotosStep({
   onDone: () => void;
 }) {
   const colors = useThemeColors();
+  const { tile, onLayout } = useTileSize();
   const photosQuery = useMyPhotos(userId);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -110,23 +112,28 @@ export function PhotosStep({
           <Button title="다음" onPress={onDone} disabled={photos.length === 0 || uploading} />
         </>
       }>
-      <View className="flex-row flex-wrap gap-[3.5%]">
-        {photos.map((photo) => (
-          <PhotoTile key={photo.id} photo={photo} onDelete={() => handleDelete(photo)} />
-        ))}
-        {photos.length < MAX_PHOTOS ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="사진 추가"
-            disabled={!canAdd}
-            onPress={handleAdd}
-            className="aspect-square w-[31%] items-center justify-center rounded-xl border-2 border-dashed border-line bg-card">
-            {uploading ? (
-              <ActivityIndicator color={colors.brand} />
-            ) : (
-              <Text className="text-3xl text-subtle">＋</Text>
-            )}
-          </Pressable>
+      <View onLayout={onLayout} className="flex-row flex-wrap" style={{ gap: TILE_GAP }}>
+        {tile ? (
+          <>
+            {photos.map((photo) => (
+              <PhotoTile size={tile} key={photo.id} photo={photo} onDelete={() => handleDelete(photo)} />
+            ))}
+            {photos.length < MAX_PHOTOS ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="사진 추가"
+                disabled={!canAdd}
+                style={tile}
+                onPress={handleAdd}
+                className="items-center justify-center rounded-xl border-2 border-dashed border-line bg-card">
+                {uploading ? (
+                  <ActivityIndicator color={colors.brand} />
+                ) : (
+                  <Text className="text-3xl text-subtle">＋</Text>
+                )}
+              </Pressable>
+            ) : null}
+          </>
         ) : null}
       </View>
       {uploading ? <Text className="text-sm text-muted">사진을 올리고 검토하는 중이에요…</Text> : null}

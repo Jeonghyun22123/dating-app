@@ -305,7 +305,8 @@ function ProfileCard({
 
             {profile.bio ? (
               <Text style={shadow} numberOfLines={3} className="text-base leading-6 text-white/95">
-                {profile.bio}
+                {/* 세 줄만 보이는 자리라 줄바꿈을 빈칸으로 이어 더 많이 보여줍니다 */}
+                {profile.bio.replace(/\s*\n\s*/g, ' ')}
               </Text>
             ) : null}
 

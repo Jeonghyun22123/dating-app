@@ -56,7 +56,8 @@ export function IntroStep({
 
   const canUseAi = interview.consent === true && publicAnswers(interview).length > 0;
   const sentences = visibleSentences(interview);
-  const draftText = sentences.map((sentence) => sentence.text).join(' ');
+  // 화면에 보이는 대로 한 문장에 한 줄씩 저장합니다.
+  const draftText = sentences.map((sentence) => sentence.text).join('\n');
   // 직접 고치기 시작했거나, 보여줄 초안이 없으면 입력창을 엽니다.
   const typing = edited !== null || (!writing && sentences.length === 0);
   const text = edited ?? draftText;

@@ -23,10 +23,12 @@ import {
 } from '@/features/photos/api';
 import { refreshMyProfile, useMyProfile } from '@/features/profile/api';
 import { AnalyticsEvent, track } from '@/lib/analytics';
+import { TILE_GAP, type TileSize, useTileSize } from '@/features/photos/tile-size';
 import { useThemeColors } from '@/theme/theme-view';
 
 function Tile({
   photo,
+  size,
   label,
   main,
   canDelete,
@@ -34,6 +36,7 @@ function Tile({
   onMakeMain,
 }: {
   photo: PhotoWithUrl;
+  size: TileSize;
   /** 사진 아래쪽에 띠로 보여줄 상태 문구 */
   label?: string;
   main?: boolean;
@@ -42,7 +45,7 @@ function Tile({
   onMakeMain?: () => void;
 }) {
   return (
-    <View className="aspect-square w-[31%] overflow-hidden rounded-xl bg-field">
+    <View style={size} className="overflow-hidden rounded-xl bg-field">
       {photo.url ? (
         <Image source={photoSource(photo.url)} transition={150} style={{ flex: 1 }} contentFit="cover" />
       ) : null}
@@ -92,6 +95,7 @@ function Tile({
  */
 export function ManagePhotos({ userId, onClose }: { userId: string; onClose: () => void }) {
   const colors = useThemeColors();
+  const { tile, onLayout } = useTileSize();
   const photosQuery = useMyPhotos(userId);
   const { data: profile } = useMyProfile();
   const [uploading, setUploading] = useState(false);
@@ -244,54 +248,68 @@ export function ManagePhotos({ userId, onClose }: { userId: string; onClose: () 
         </View>
       ) : null}
 
-      <View className="flex-row flex-wrap gap-[3.5%]">
-        {current.map((photo, index) => {
-          const approved = photo.moderation_status === 'approved';
-          const main = index === 0;
-          return (
-            <Tile
-              key={photo.id}
-              photo={photo}
-              main={main}
-              label={approved ? undefined : '검토 중'}
-              // 승인된 사진이 1장뿐이면 그 사진은 지울 수 없습니다.
-              canDelete={!reviewing && !working && !(approved && approvedCount <= 1)}
-              onDelete={() => run(() => deleteProfilePhoto(photo), '사진을 삭제하지 못했어요.')}
-              onMakeMain={
-                approved && !main && !working
-                  ? () => run(() => setMainPhoto(photo), '대표사진을 바꾸지 못했어요.')
-                  : undefined
-              }
-            />
-          );
-        })}
-        {inReview.map((photo) => (
-          <Tile key={photo.id} photo={photo} label="검토 중" canDelete={false} onDelete={() => {}} />
-        ))}
-        {drafts.map((photo) => (
-          <Tile
-            key={photo.id}
-            photo={photo}
-            label="새 사진 · 요청 전"
-            canDelete={!working}
-            onDelete={() => run(() => deleteProfilePhoto(photo), '사진을 삭제하지 못했어요.')}
-          />
-        ))}
-        {shown < MAX_PHOTOS && !reviewing ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="사진 추가"
-            accessibilityState={{ disabled: !canAdd }}
-            aria-disabled={!canAdd}
-            disabled={!canAdd}
-            onPress={handleAdd}
-            className={`aspect-square w-[31%] items-center justify-center rounded-xl border-2 border-dashed border-line bg-card ${signupReview ? 'opacity-50' : ''}`}>
-            {uploading ? (
-              <ActivityIndicator color={colors.brand} />
-            ) : (
-              <Text className="text-3xl text-subtle">＋</Text>
-            )}
-          </Pressable>
+      <View onLayout={onLayout} className="flex-row flex-wrap" style={{ gap: TILE_GAP }}>
+        {tile ? (
+          <>
+            {current.map((photo, index) => {
+              const approved = photo.moderation_status === 'approved';
+              const main = index === 0;
+              return (
+                <Tile
+                  size={tile}
+                  key={photo.id}
+                  photo={photo}
+                  main={main}
+                  label={approved ? undefined : '검토 중'}
+                  // 승인된 사진이 1장뿐이면 그 사진은 지울 수 없습니다.
+                  canDelete={!reviewing && !working && !(approved && approvedCount <= 1)}
+                  onDelete={() => run(() => deleteProfilePhoto(photo), '사진을 삭제하지 못했어요.')}
+                  onMakeMain={
+                    approved && !main && !working
+                      ? () => run(() => setMainPhoto(photo), '대표사진을 바꾸지 못했어요.')
+                      : undefined
+                  }
+                />
+              );
+            })}
+            {inReview.map((photo) => (
+              <Tile
+                size={tile}
+                key={photo.id}
+                photo={photo}
+                label="검토 중"
+                canDelete={false}
+                onDelete={() => {}}
+              />
+            ))}
+            {drafts.map((photo) => (
+              <Tile
+                size={tile}
+                key={photo.id}
+                photo={photo}
+                label="새 사진 · 요청 전"
+                canDelete={!working}
+                onDelete={() => run(() => deleteProfilePhoto(photo), '사진을 삭제하지 못했어요.')}
+              />
+            ))}
+            {shown < MAX_PHOTOS && !reviewing ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="사진 추가"
+                accessibilityState={{ disabled: !canAdd }}
+                aria-disabled={!canAdd}
+                disabled={!canAdd}
+                style={tile}
+                onPress={handleAdd}
+                className={`items-center justify-center rounded-xl border-2 border-dashed border-line bg-card ${signupReview ? 'opacity-50' : ''}`}>
+                {uploading ? (
+                  <ActivityIndicator color={colors.brand} />
+                ) : (
+                  <Text className="text-3xl text-subtle">＋</Text>
+                )}
+              </Pressable>
+            ) : null}
+          </>
         ) : null}
       </View>
 

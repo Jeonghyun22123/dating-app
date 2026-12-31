@@ -90,7 +90,7 @@ export function SuggestSentence({
   const text = sentence.trim().replace(/\s+/g, ' ');
   const overlap = writing ? null : findOverlap(bio.trim(), text);
   const swap = keepBoth ? null : overlap;
-  const next = swap ? `${swap.before}${text}${swap.after}` : [bio.trim(), text].filter(Boolean).join(' ');
+  const next = swap ? `${swap.before}${text}${swap.after}` : [bio.trim(), text].filter(Boolean).join('\n');
   const already = !!text && bio.includes(text);
   const tooLong = next.length > LIMITS.bioMax;
 
@@ -174,7 +174,7 @@ export function SuggestSentence({
           <Text className="text-lg leading-8 text-fg">
             {swap ? swap.before : bio.trim()}
             {swap ? <Text className="text-muted line-through">{swap.old}</Text> : null}
-            {bio.trim() && text ? ' ' : ''}
+            {bio.trim() && text ? (swap ? ' ' : '\n') : ''}
             {writing ? null : <Text className="bg-brand-50 font-semibold text-brand-600">{text}</Text>}
             {swap?.after}
           </Text>
