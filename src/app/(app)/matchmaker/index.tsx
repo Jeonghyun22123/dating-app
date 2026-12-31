@@ -18,6 +18,7 @@ import {
   useMyAnswers,
 } from '@/features/matchmaker/api';
 import { IntroductionSection } from '@/features/matchmaker/introduction-section';
+import { NotesSection } from '@/features/matchmaker/notes-section';
 import { useAuthStore } from '@/stores/auth-store';
 import { useThemeColors } from '@/theme/theme-view';
 
@@ -85,6 +86,7 @@ export default function MatchmakerScreen() {
       onBack={back}
       footer={error ? <ErrorText>{error}</ErrorText> : undefined}>
       {userId ? <IntroductionSection userId={userId} /> : null}
+      {userId ? <NotesSection userId={userId} /> : null}
       {answers.isPending ? (
         <RowsSkeleton rows={4} />
       ) : !answers.data ? (

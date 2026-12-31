@@ -39,6 +39,7 @@ export const AnalyticsEvent = {
   InterviewCompleted: 'interview_completed',
   /** 제안한 문장을 소개에 더했는지 */
   IntroSentenceDecided: 'intro_sentence_decided',
+  MatchmakerNoteSaved: 'matchmaker_note_saved',
   /** 주선자의 소개: 열람, 수락·거절, 서로 수락. 상대가 누구인지와 글은 넣지 않습니다 */
   IntroductionOpened: 'introduction_opened',
   IntroductionDecided: 'introduction_decided',
