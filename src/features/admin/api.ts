@@ -331,6 +331,91 @@ export async function setPremium(userId: string, days: number) {
   await refreshAfterGrant();
 }
 
+export type IntroductionPerson = {
+  id: string;
+  nickname: string;
+  age: number;
+  gender: Gender;
+  purpose: string;
+  hobbies: string[];
+  bio: string | null;
+  neighborhood_name: string | null;
+  verification_status: VerificationStatus;
+  report_count: number;
+  photo_path: string | null;
+  photoUrl: string | null;
+};
+
+export type IntroductionDraft = {
+  id: string;
+  created_at: string;
+  source: 'ai' | 'fallback';
+  reasons: string[];
+  difference: string;
+  question: string;
+  people: IntroductionPerson[];
+};
+
+export type AdminIntroductions = {
+  /** true 면 승인한 소개만 나갑니다 */
+  review: boolean;
+  sent: number;
+  opened: number;
+  matched: number;
+  drafts: IntroductionDraft[];
+};
+
+/** 검토할 소개와 최근 결과. DB 에 아직 기능이 없으면(SQL 실행 전) null */
+export function useAdminIntroductions() {
+  return useQuery({
+    queryKey: [...adminKey, 'introductions'],
+    refetchOnMount: 'always',
+    queryFn: async (): Promise<AdminIntroductions | null> => {
+      const { data, error } = await supabase.rpc('admin_introductions');
+      if (error?.code === 'PGRST202') return null;
+      if (error) throw error;
+      const result = data as AdminIntroductions;
+      const urls = await signPhotoPaths(
+        result.drafts.flatMap((draft) => draft.people.flatMap((person) => person.photo_path ?? [])),
+      );
+      return {
+        ...result,
+        drafts: result.drafts.map((draft) => ({
+          ...draft,
+          people: draft.people.map((person) => ({
+            ...person,
+            photoUrl: (person.photo_path && urls.get(person.photo_path)) || null,
+          })),
+        })),
+      };
+    },
+  });
+}
+
+export type IntroductionRun = { made: number; none: number; waiting: boolean };
+
+/** 오늘의 소개 만들기. 한 번에 다 못 만들면 waiting 이 true 입니다. */
+export async function makeIntroductions(): Promise<IntroductionRun> {
+  const { data, error } = await supabase.functions.invoke<IntroductionRun>('matchmaker-introduce');
+  await refreshAdmin();
+  if (error || typeof data?.made !== 'number') throw error ?? new Error('introduce_failed');
+  await queryClient.invalidateQueries({ queryKey: ['introduction'] });
+  return data;
+}
+
+export async function reviewIntroduction(id: string, approve: boolean) {
+  const { error } = await supabase.rpc('admin_review_introduction', { p_id: id, p_approve: approve });
+  await refreshAdmin();
+  if (error) throw error;
+  await queryClient.invalidateQueries({ queryKey: ['introduction'] });
+}
+
+export async function setIntroductionReview(on: boolean) {
+  const { error } = await supabase.rpc('admin_set_introduction_review', { p_on: on });
+  if (error) throw error;
+  await refreshAdmin();
+}
+
 export type Economy = {
   daily_swipe_limit: number;
   signal_heart_cost: number;

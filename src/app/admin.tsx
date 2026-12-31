@@ -3,15 +3,16 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useAdminStats, usePhotoChangeQueue } from '@/features/admin/api';
+import { useAdminIntroductions, useAdminStats, usePhotoChangeQueue } from '@/features/admin/api';
 import { Dashboard } from '@/features/admin/dashboard';
+import { Introductions } from '@/features/admin/introductions';
 import { Reports } from '@/features/admin/reports';
 import { PhotoChangeReview, SignupReview } from '@/features/admin/review-queue';
 import { AdminSettingsSection } from '@/features/admin/settings';
 import { Users } from '@/features/admin/users';
 import { useMarkAppReady } from '@/features/splash/store';
 
-type Section = 'dashboard' | 'signup' | 'photos' | 'reports' | 'users' | 'settings';
+type Section = 'dashboard' | 'signup' | 'photos' | 'introductions' | 'reports' | 'users' | 'settings';
 
 /**
  * 관리자 페이지 (/admin).
@@ -24,11 +25,13 @@ export default function AdminScreen() {
   const { data: stats } = useAdminStats();
   useMarkAppReady();
   const { data: photoChanges } = usePhotoChangeQueue();
+  const { data: introductions } = useAdminIntroductions();
 
   const tabs: { value: Section; label: string; count?: number }[] = [
     { value: 'dashboard', label: '대시보드' },
     { value: 'signup', label: '신규회원 심사', count: stats?.selfies_pending },
     { value: 'photos', label: '사진수정 심사', count: photoChanges?.length },
+    { value: 'introductions', label: '소개', count: introductions?.drafts.length },
     { value: 'reports', label: '신고', count: stats?.reports_pending },
     { value: 'users', label: '회원' },
     { value: 'settings', label: '설정' },
@@ -80,6 +83,7 @@ export default function AdminScreen() {
           {section === 'dashboard' ? <Dashboard /> : null}
           {section === 'signup' ? <SignupReview /> : null}
           {section === 'photos' ? <PhotoChangeReview /> : null}
+          {section === 'introductions' ? <Introductions /> : null}
           {section === 'reports' ? <Reports /> : null}
           {section === 'users' ? <Users /> : null}
           {section === 'settings' ? <AdminSettingsSection /> : null}

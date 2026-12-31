@@ -17,6 +17,7 @@ import {
   useInterview,
   useMyAnswers,
 } from '@/features/matchmaker/api';
+import { IntroductionSection } from '@/features/matchmaker/introduction-section';
 import { useAuthStore } from '@/stores/auth-store';
 import { useThemeColors } from '@/theme/theme-view';
 
@@ -80,9 +81,10 @@ export default function MatchmakerScreen() {
   return (
     <Screen
       title="내 주선자"
-      subtitle="지금까지 한 답변이에요. 답변 원문은 나만 볼 수 있어요."
+      subtitle="답변 원문은 나만 볼 수 있어요."
       onBack={back}
       footer={error ? <ErrorText>{error}</ErrorText> : undefined}>
+      {userId ? <IntroductionSection userId={userId} /> : null}
       {answers.isPending ? (
         <RowsSkeleton rows={4} />
       ) : !answers.data ? (
@@ -103,8 +105,8 @@ export default function MatchmakerScreen() {
             <View className="gap-2">
               <SectionTitle>내 답변</SectionTitle>
               <Text className="text-sm leading-5 text-muted">
-                켠 답변만 소개 문장을 만들 때 써요. 꺼도 이미 소개에 넣은 문장은 남으니 프로필 수정에서 지워
-                주세요.
+                켠 답변만 소개 문장을 만들고 어울리는 사람을 찾을 때 써요. 소개 카드에 답변 내용이 드러날 수
+                있어요. 꺼도 이미 소개에 넣은 문장은 남으니 프로필 수정에서 지워 주세요.
               </Text>
               <View className={`overflow-hidden ${CARD}`}>{answered.map(renderRow)}</View>
             </View>

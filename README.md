@@ -233,6 +233,21 @@ npx supabase functions deploy matchmaker-write --use-api
 - SQL 을 실행하기 전에는 홈의 질문과 프로필의 '내 주선자' 메뉴가 보이지 않습니다.
 - 질문은 `interview_questions` 표에서 `kind = 'daily'` 인 줄입니다. 그만 묻고 싶은 질문은 `is_active` 를 `false` 로 바꿉니다 (지우면 회원의 답변도 지워집니다).
 
+### AI 주선자 3단계 (하루 한 명 소개)
+
+1. SQL Editor 에 [`supabase_matchmaker_3.sql`](./supabase_matchmaker_3.sql) 전체를 붙여넣고 실행 (2단계 SQL 이 먼저 실행되어 있어야 합니다)
+2. 함수 배포
+
+```bash
+npx supabase functions deploy matchmaker-introduce --use-api
+```
+
+3. 새 앱을 배포한 **뒤에** [`supabase_matchmaker_3_notice.sql`](./supabase_matchmaker_3_notice.sql) 실행. 2단계 안내문 SQL 을 아직 실행하지 않았다면 이것만 실행하면 됩니다.
+
+- 소개는 관리자 화면 **소개** 탭의 "오늘의 소개 만들기"를 눌러야 만들어집니다 (자동 예약은 아직 없음). "내가 승인한 소개만 보내기"가 켜져 있으면 승인한 소개만 나갑니다.
+- 수락·거절은 `introduction_decisions` 에 있고 앱에서는 읽을 수 없습니다. Supabase 대시보드에서 직접 열면 운영자는 볼 수 있으니 필요할 때만 보세요.
+- `supabase_mbti.sql` 이나 `supabase_photo_privacy.sql` 을 다시 실행했다면 이 파일도 다시 실행하세요.
+
 ## 구조
 
 ```
@@ -246,7 +261,7 @@ src/
     identity/     성인 검증 로직(adult-verification.ts), 본인확인 수단 경계(identity-provider.ts)
     onboarding/   온보딩 화면 (기본 정보 질문 7개 → 동네 → AI 안내·인터뷰·소개 → 사진 → 셀카 → 완료, 위쪽은 지도 길)
     matchmaker/   AI 주선자: 인터뷰 상태·답변·소개 초안(api.ts), AI 사용 안내문(ai-notice.tsx),
-                  오늘의 질문(today-bar.tsx), 소개에 문장 더하기(suggest-sentence.tsx)
+                  오늘의 질문(today-bar.tsx), 소개에 문장 더하기(suggest-sentence.tsx), 하루 한 명 소개(introductions.ts)
     profile/      프로필 조회·저장·위치·임베딩 요청
     photos/       사진 선택·압축·업로드·검수 요청, 셀카 제출
     discover/     추천 목록, 관심 표현/넘기기
@@ -296,6 +311,7 @@ supabase_message_rate_limit.sql   메시지 도배 방지
 supabase_photo_privacy.sql    사진 열람 범위 좁히기
 supabase_matchmaker_1.sql     AI 주선자 1단계 (AI 동의 · 인터뷰 답변 · 소개 초안 · 횟수 제한)
 supabase_matchmaker_2.sql     AI 주선자 2단계 (오늘의 질문 · 답변 모아 보기와 삭제)
+supabase_matchmaker_3.sql     AI 주선자 3단계 (하루 한 명 소개 · 수락과 거절 · 관리자 검토)
 supabase_matchmaker_1_terms.sql  개인정보 안내 새 버전 (앱 배포 뒤에 실행)
 supabase_seed_test_users.sql  개발용 가짜 프로필
 supabase_seed_reset.sql       개발용: 가짜 프로필 테스트 기록 초기화

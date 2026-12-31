@@ -52,7 +52,7 @@ export default function AiConsentScreen() {
       subtitle={
         agreed
           ? '꺼도 이미 저장한 자기소개와 다른 기능은 그대로예요.'
-          : '켜면 AI가 소개 글을 도와주고, 성향이 비슷한 사람을 먼저 보여드려요.'
+          : '켜면 AI가 소개 글을 도와주고, 어울리는 사람을 골라 드려요.'
       }
       onBack={back}
       footer={

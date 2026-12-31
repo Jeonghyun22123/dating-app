@@ -23,7 +23,8 @@ import { Text } from '@/components/ui/text';
 import { refreshDiscover, swipeProfile, useDiscover, type DiscoverProfile } from '@/features/discover/api';
 import { DeckCard, type DeckAction } from '@/features/discover/deck-card';
 import { useTodayQuestion } from '@/features/matchmaker/api';
-import { TodayBar } from '@/features/matchmaker/today-bar';
+import { HomeBar } from '@/features/matchmaker/introduction-bar';
+import { useIntroductions } from '@/features/matchmaker/introductions';
 import { photoSource } from '@/features/photos/api';
 import { useMyProfile } from '@/features/profile/api';
 import {
@@ -418,11 +419,15 @@ export default function DiscoverScreen() {
   const { refetch: refetchQuota } = quota;
   const userId = me?.id;
   const { refetch: refetchToday } = useTodayQuestion(userId);
+  const { refetch: refetchIntroductions } = useIntroductions(userId);
   useFocusEffect(
     useCallback(() => {
       refetchQuota();
-      if (userId) refetchToday();
-    }, [refetchQuota, refetchToday, userId]),
+      if (userId) {
+        refetchToday();
+        refetchIntroductions();
+      }
+    }, [refetchQuota, refetchToday, refetchIntroductions, userId]),
   );
   // 무료 회원이 오늘 횟수를 다 쓰면 카드 대신 안내 화면을 보여줍니다.
   const outOfSwipes = !!quota.data && !quota.data.unlimited && (quota.data.remaining ?? 0) <= 0;
@@ -581,7 +586,7 @@ export default function DiscoverScreen() {
           </View>
         )}
 
-        {me && !discover.isPending ? <TodayBar userId={me.id} /> : null}
+        {me && !discover.isPending ? <HomeBar userId={me.id} /> : null}
 
         {error ? (
           <View pointerEvents="none" className="absolute left-4 right-4 top-16 items-center">

@@ -50,6 +50,7 @@ export default function AppLayout() {
         <Stack.Screen name="edit-photos" />
         <Stack.Screen name="edit-location" />
         <Stack.Screen name="ai-consent" />
+        <Stack.Screen name="introduction" />
         <Stack.Screen name="matchmaker/index" />
         <Stack.Screen name="matchmaker/[question]" />
         <Stack.Screen name="change-password" />

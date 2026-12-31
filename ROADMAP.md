@@ -212,16 +212,19 @@
 - 알려진 한계: 매칭이 해제·삭제돼 메시지가 지워지면 사진 파일은 저장소에 남음 (정리 작업은 나중에). 사진 전송 알림 문구, 사진 여러 장 한 번에 보내기, 카메라 촬영 후 바로 보내기는 아직 없음
 - (`supabase_chat_images.sql`, Edge Function `send-chat-image` 신규 · `delete-account` 재배포)
 
-### 추가 · AI 주선자 🟡 (2단계까지 개발 완료)
+### 추가 · AI 주선자 🟡 (3단계까지 개발 완료)
 - **1단계 가입 인터뷰**: 동네 다음에 AI 사용 동의 → 질문 3개 → 소개 초안 확인·수정·공개할 답변 선택 → 사진. 동의하지 않으면 직접 쓰거나 나중에 쓰기
   - 답변은 본인만 조회 (관리자도 불가). 비공개 답변은 AI 업체로 보내지 않음. "안 맞는 것" 답변은 기본 비공개
   - AI 실패·한도 초과 시 고른 보기로 만든 기본 문장. 회원 하루 5번, 서비스 전체 하루 300번
   - AI 사용을 끄면 기존 OpenAI 성향 분석도 멈추고 분석값 삭제 (설정 > AI 사용)
 - **2단계 오늘의 질문**: 홈 소개 카드 아래에 하루 한 질문(14개). 답하면 소개에 더할 문장을 제안하고, 회원이 승인해야 반영. 건너뛰면 다음 날 다른 질문
   - 프로필 > 내 주선자: 답변 보기·수정·삭제·공개 설정, AI 사용 끄기
-- [ ] 3단계 하루 한 명 소개 + 관리자 검토 화면
+- **3단계 하루 한 명 소개**: 조건을 양방향으로 거른 뒤 AI 가 한 명을 고르고 이유 2개·다른 점·첫 질문을 씀. 둘 다 "만나볼래요"면 대화가 열림
+  - 상대의 답은 앱에서 조회할 수 없고, 거절해도 상대 화면은 그대로. 답이 없을 때와 똑같이 3일 뒤 사라짐
+  - 관리자 > 소개: 소개 만들기, 승인, 검토 모드 켜고 끄기
+- [ ] 소개 만들기 자동 예약 (지금은 관리자가 버튼을 누름)
 - [ ] 출시 전: AI 업체로의 국외 이전 안내와 동의 문구 전문가 검토, 본인인증(Phase 9)
-- (`supabase_matchmaker_1.sql`, `supabase_matchmaker_1_terms.sql`, `supabase_matchmaker_2.sql`, `supabase_matchmaker_2_notice.sql`, Edge Function `matchmaker-write` 신규 · `update-profile-embedding` 재배포)
+- (`supabase_matchmaker_1.sql`, `supabase_matchmaker_1_terms.sql`, `supabase_matchmaker_2.sql`, `supabase_matchmaker_2_notice.sql`, `supabase_matchmaker_3.sql`, `supabase_matchmaker_3_notice.sql`, Edge Function `matchmaker-introduce` 신규, `matchmaker-write` 신규 · `update-profile-embedding` 재배포)
 
 ---
 
@@ -253,6 +256,8 @@
 | 20 | `supabase_matchmaker_1_terms.sql` | 개인정보 안내 새 버전 (**새 앱 배포 뒤에** 실행, 모든 회원 재동의) |
 | 21 | `supabase_matchmaker_2.sql` | AI 주선자 2단계 (실행 후 `matchmaker-write` 함수 다시 배포) |
 | 22 | `supabase_matchmaker_2_notice.sql` | AI 사용 안내문 새 버전 (**새 앱 배포 뒤에** 실행, AI 사용 동의 회원 재동의) |
+| 23 | `supabase_matchmaker_3.sql` | AI 주선자 3단계 (실행 후 `matchmaker-introduce` 함수 배포) |
+| 24 | `supabase_matchmaker_3_notice.sql` | AI 사용 안내문 새 버전 (**새 앱 배포 뒤에** 실행, 22번을 건너뛰고 이것만 실행해도 됨) |
 | 개발용 | `supabase_seed_test_users.sql`, `supabase_seed_reset.sql` | 가짜 프로필 생성 · 초기화 (실서비스에서 실행 금지) |
 
 Edge Function: `moderate-photo`, `update-profile-embedding`, `admin-review-selfie`, `delete-account`, `send-chat-image`, `matchmaker-write` 를 배포해야 합니다.

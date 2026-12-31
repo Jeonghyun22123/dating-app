@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { useMatches } from '@/features/chat/api';
+import { useIntroductions } from '@/features/matchmaker/introductions';
 import { useTodayQuestion } from '@/features/matchmaker/api';
 import { photoSource, useMyPhotos } from '@/features/photos/api';
 import { useReceivedSignals } from '@/features/signals/api';
@@ -44,10 +45,11 @@ export function WarmTabs({ userId }: { userId: string }) {
   const trust = useTrustBreakdown(userId);
   const wallet = useWallet();
 
-  // 홈 카드 아래의 오늘의 질문. 나중에 도착하면 카드 크기가 갑자기 바뀌므로 함께 기다립니다.
+  // 홈 카드 아래의 소개와 오늘의 질문. 나중에 도착하면 카드 크기가 갑자기 바뀌므로 함께 기다립니다.
   const today = useTodayQuestion(userId);
+  const introductions = useIntroductions(userId);
 
-  const dataDone = [today, matches, signals, photos, trust, wallet].every((q) => !q.isPending);
+  const dataDone = [today, introductions, matches, signals, photos, trust, wallet].every((q) => !q.isPending);
 
   // 한 번 시작하면 끝까지: 도중에 데이터가 바뀌어도 기다림이 다시 늘어나지 않게 처음 받은 목록만 씁니다.
   const [urls, setUrls] = useState<string[] | null>(null);
@@ -55,11 +57,12 @@ export function WarmTabs({ userId }: { userId: string }) {
     if (!dataDone || urls) return;
     const found = [
       ...(photos.data ?? []).map((photo) => photo.url),
+      ...(introductions.data?.items ?? []).map((item) => item.person.photoUrls[0]),
       ...(matches.data ?? []).map((match) => match.photoUrl),
       ...(signals.data ?? []).map((signal) => signal.photoUrl),
     ].filter((url): url is string => !!url);
     setUrls([...new Set(found)].slice(0, MAX_WARM_IMAGES));
-  }, [dataDone, urls, photos.data, matches.data, signals.data]);
+  }, [dataDone, urls, photos.data, introductions.data, matches.data, signals.data]);
 
   const [settled, setSettled] = useState(0);
   const imagesDone = urls !== null && settled >= urls.length;
