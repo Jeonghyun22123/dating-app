@@ -201,6 +201,24 @@ SQL Editor 에 [`supabase_settings.sql`](./supabase_settings.sql) 을 실행하�
 | [`supabase_message_rate_limit.sql`](./supabase_message_rate_limit.sql) | 메시지 도배 방지 (30초에 30개) | — |
 | [`supabase_photo_privacy.sql`](./supabase_photo_privacy.sql) | 사진 열람 범위 좁히기 | — |
 
+### AI 주선자 1단계 (가입 인터뷰)
+
+아래 순서를 지켜 주세요. 1~3번은 새 앱을 배포하기 전에 해도 지금 앱에 영향이 없습니다.
+
+1. SQL Editor 에 [`supabase_matchmaker_1.sql`](./supabase_matchmaker_1.sql) 전체를 붙여넣고 실행
+2. 함수 배포
+
+```bash
+npx supabase functions deploy matchmaker-write update-profile-embedding --use-api
+```
+
+3. (선택) Anthropic API 키 등록. 없으면 AI 없이 고른 보기로 기본 문장을 만듭니다. 키는 채팅이나 코드에 남기지 마세요.
+   Supabase 대시보드 **Edge Functions > Secrets** 에서 이름 `ANTHROPIC_API_KEY` 로 직접 넣으면 명령 기록에도 남지 않습니다.
+4. 새 앱을 배포한 **뒤에** [`supabase_matchmaker_1_terms.sql`](./supabase_matchmaker_1_terms.sql) 실행 → 모든 회원이 바뀐 개인정보 안내에 다시 동의
+
+- 하루 AI 사용 한도(회원 5번, 전체 300번)와 AI 안내문 버전은 `app_settings` 의 `matchmaker` 값에서 바꿉니다.
+- 모델은 시크릿 `MATCHMAKER_MODEL` 로 바꿉니다 (비워두면 `claude-haiku-5-5`).
+
 ## 구조
 
 ```
@@ -212,7 +230,8 @@ src/
                   글자는 react-native 대신 components/ui/text 의 Text 를 씁니다 (아이폰 한글 줄바꿈)
   features/
     identity/     성인 검증 로직(adult-verification.ts), 본인확인 수단 경계(identity-provider.ts)
-    onboarding/   온보딩 화면 (내 소개 질문 7개 → 동네 → 사진 → 셀카 → 완료, 위쪽은 지도 길)
+    onboarding/   온보딩 화면 (기본 정보 질문 7개 → 동네 → AI 안내·인터뷰·소개 → 사진 → 셀카 → 완료, 위쪽은 지도 길)
+    matchmaker/   AI 주선자: 인터뷰 상태·답변·소개 초안(api.ts), AI 사용 안내문(ai-notice.tsx)
     profile/      프로필 조회·저장·위치·임베딩 요청
     photos/       사진 선택·압축·업로드·검수 요청, 셀카 제출
     discover/     추천 목록, 관심 표현/넘기기
@@ -260,6 +279,8 @@ supabase_settings.sql         알림 수신 설정
 supabase_spatial_ref_sys_fix.sql  좌표계 표 쓰기 차단
 supabase_message_rate_limit.sql   메시지 도배 방지
 supabase_photo_privacy.sql    사진 열람 범위 좁히기
+supabase_matchmaker_1.sql     AI 주선자 1단계 (AI 동의 · 인터뷰 답변 · 소개 초안 · 횟수 제한)
+supabase_matchmaker_1_terms.sql  개인정보 안내 새 버전 (앱 배포 뒤에 실행)
 supabase_seed_test_users.sql  개발용 가짜 프로필
 supabase_seed_reset.sql       개발용: 가짜 프로필 테스트 기록 초기화
 scripts/seed-photos.mjs       개발용: 가짜 프로필에 사진 넣기

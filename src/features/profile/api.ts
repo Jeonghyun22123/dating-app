@@ -61,7 +61,7 @@ export async function createProfile(
     ...toColumns(prefs),
   });
   if (error) throw error;
-  refreshEmbedding();
+  // 성향 분석은 AI 사용에 동의한 뒤에만 합니다 (features/matchmaker/api.ts).
 }
 
 export async function updateProfile(userId: string, details: Partial<ProfileDetails>) {

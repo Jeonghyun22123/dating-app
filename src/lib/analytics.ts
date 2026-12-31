@@ -31,6 +31,12 @@ export const AnalyticsEvent = {
   SpotlightActivated: 'spotlight_activated',
   PhotoChangeRequested: 'photo_change_requested',
   PurchaseCompleted: 'purchase_completed',
+  // AI 주선자: 질문 id 와 행동만 남깁니다. 답변·소개 원문은 절대 넣지 마세요.
+  AiConsentAnswered: 'ai_consent_answered',
+  /** 질문별 이탈 = viewed 는 있는데 answered 가 없는 질문 */
+  InterviewQuestionViewed: 'interview_question_viewed',
+  InterviewQuestionAnswered: 'interview_question_answered',
+  InterviewCompleted: 'interview_completed',
 } as const;
 
 export type AnalyticsEventName = (typeof AnalyticsEvent)[keyof typeof AnalyticsEvent];

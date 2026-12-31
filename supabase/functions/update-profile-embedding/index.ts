@@ -112,12 +112,8 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (!caller || caller.role !== 'admin' || caller.is_banned) return json({ error: 'forbidden' }, 403);
 
-    const { data: targets } = await admin
-      .from('profiles')
-      .select('id, purpose, hobbies, bio')
-      .is('embedding', null)
-      .not('onboarding_completed_at', 'is', null)
-      .limit(BACKFILL_BATCH);
+    // AI 사용을 거부·철회한 회원은 대상에서 빠집니다.
+    const { data: targets } = await admin.rpc('embedding_targets', { p_limit: BACKFILL_BATCH });
     const list = (targets ?? []) as ProfileText[];
 
     let processed = 0;
@@ -133,21 +129,22 @@ Deno.serve(async (req) => {
       }
     }
 
-    const { count } = await admin
-      .from('profiles')
-      .select('id', { count: 'exact', head: true })
-      .is('embedding', null)
-      .not('onboarding_completed_at', 'is', null);
+    const { data: rest } = await admin.rpc('embedding_targets', { p_limit: 1 });
+    const count = Number(rest?.[0]?.total ?? 0);
 
     await admin.from('admin_actions').insert({
       admin_id: userId,
       action: 'embedding_backfill',
-      detail: { processed, remaining: count ?? 0 },
+      detail: { processed, remaining: count },
     });
-    return json({ processed, remaining: count ?? 0 });
+    return json({ processed, remaining: count });
   }
 
-  // 3-b) 본인 프로필 읽기
+  // 3-b) AI 사용을 거부·철회했거나 아직 답하지 않은 가입 중인 회원은 OpenAI 로 보내지 않습니다.
+  const { data: allowed } = await admin.rpc('embedding_allowed', { p_user: userId });
+  if (!allowed) return json({ skipped: true, reason: 'no_consent' });
+
+  // 본인 프로필 읽기
   const { data: profile } = await admin
     .from('profiles')
     .select('id, purpose, hobbies, bio, has_embedding:embedding')
@@ -168,6 +165,13 @@ Deno.serve(async (req) => {
   if (updateError) {
     console.error('[update-profile-embedding] update failed', updateError.message);
     return json({ skipped: true, reason: 'update_failed' });
+  }
+
+  // OpenAI 를 부르는 사이에 동의를 철회했으면 방금 저장한 값을 다시 지웁니다.
+  const { data: stillAllowed } = await admin.rpc('embedding_allowed', { p_user: userId });
+  if (!stillAllowed) {
+    await admin.from('profiles').update({ embedding: null }).eq('id', userId);
+    return json({ skipped: true, reason: 'no_consent' });
   }
 
   return json({ updated: true });

@@ -16,6 +16,7 @@ import {
   useNotificationPrefs,
   type NotificationPrefs,
 } from '@/features/settings/api';
+import { useInterview } from '@/features/matchmaker/api';
 import { formatAgeRange, GENDER_CHOICES, preferencesFromProfile } from '@/features/preferences/api';
 import { useMyProfile } from '@/features/profile/api';
 import { signOut } from '@/lib/auth';
@@ -174,6 +175,7 @@ export default function SettingsScreen() {
   const { themeId, setTheme } = useThemeStore();
   const version = Constants.expoConfig?.version ?? '';
   const { data: profile } = useMyProfile();
+  const { data: interview } = useInterview(userId);
 
   return (
     <Screen title="설정" onBack={() => (router.canGoBack() ? router.back() : router.replace('/profile'))}>
@@ -222,6 +224,13 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title="약관 및 정책">
+        {/* DB 에 아직 기능이 없으면 null 이라 숨깁니다 */}
+        {interview ? (
+          <Row
+            label={interview.consent ? 'AI 사용 (켜짐)' : 'AI 사용 (꺼짐)'}
+            onPress={() => router.push('/ai-consent')}
+          />
+        ) : null}
         <Row label="이용약관" onPress={() => router.push('/legal/terms')} />
         <Row label="개인정보 수집·이용 안내" onPress={() => router.push('/legal/privacy')} />
         <Row label="위치정보 이용약관" onPress={() => router.push('/legal/location')} />

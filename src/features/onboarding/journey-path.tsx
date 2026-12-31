@@ -30,7 +30,7 @@ function pointY(t: number) {
 /** 길 위의 장소. at 은 길 전체에서의 위치(0~1) */
 export const STOPS = [
   { label: '내 소개', at: 0 },
-  { label: '동네', at: 0.68 },
+  { label: '동네', at: 0.5 },
   { label: '사진', at: 0.84 },
   { label: '도착', at: 1 },
 ];

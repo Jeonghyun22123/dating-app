@@ -16,9 +16,11 @@ type Props = {
   align?: 'center' | 'left';
   /** 한 화면에 질문 하나만 있을 때 쓰는 큰 카드 */
   large?: boolean;
+  /** 여러 개를 고를 수 있는 목록이면 true (화면 읽기 프로그램에 체크박스로 알려 줍니다) */
+  multiple?: boolean;
 };
 
-/** 여러 개 중 하나를 고르는 카드 (성별, 만남 목적, MBTI, 신고 사유). 높이는 최소 48. */
+/** 보기 중에서 고르는 카드 (성별, 만남 목적, MBTI, 신고 사유, 인터뷰 답변). 높이는 최소 48. */
 export function SelectCard({
   label,
   description,
@@ -29,10 +31,11 @@ export function SelectCard({
   fill,
   align = 'left',
   large,
+  multiple,
 }: Props) {
   return (
     <Pressable
-      accessibilityRole="radio"
+      accessibilityRole={multiple ? 'checkbox' : 'radio'}
       accessibilityState={{ checked: selected }}
       aria-checked={selected}
       accessibilityLabel={accessibilityLabel}

@@ -49,6 +49,7 @@ export default function AppLayout() {
         <Stack.Screen name="edit-profile" />
         <Stack.Screen name="edit-photos" />
         <Stack.Screen name="edit-location" />
+        <Stack.Screen name="ai-consent" />
         <Stack.Screen name="change-password" />
         <Stack.Screen name="delete-account" />
         <Stack.Screen name="wallet" />
