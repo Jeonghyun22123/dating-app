@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { AiNotice } from '@/features/matchmaker/ai-notice';
 import { type Interview, setAiConsent, writeSentence } from '@/features/matchmaker/api';
+import { findOverlap } from '@/features/matchmaker/merge-sentence';
 import { refreshMyProfile, updateProfile } from '@/features/profile/api';
 import { LIMITS } from '@/features/profile/constants';
 import { AnalyticsEvent, track } from '@/lib/analytics';
@@ -17,6 +18,7 @@ const SENTENCE_MAX = 120;
 
 /**
  * 방금 쓴 답변으로 만든 문장을 내 소개 끝에 붙여 보여주고, 회원이 승인해야 저장합니다.
+ * 소개에 내용이 겹치는 문장이 이미 있으면 그 자리에 바꿔 넣고, 원하면 둘 다 남길 수 있습니다.
  * AI 사용 여부를 아직 답하지 않은 회원에게는 고른 답변을 그대로 옮긴 문장을 보여주고, AI 에 부탁할지 물어봅니다.
  */
 export function SuggestSentence({
@@ -40,6 +42,7 @@ export function SuggestSentence({
   const [writing, setWriting] = useState(true);
   const [editing, setEditing] = useState(false);
   const [edited, setEdited] = useState(false);
+  const [keepBoth, setKeepBoth] = useState(false);
   const [askingConsent, setAskingConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,7 +88,9 @@ export function SuggestSentence({
   }
 
   const text = sentence.trim().replace(/\s+/g, ' ');
-  const next = [bio.trim(), text].filter(Boolean).join(' ');
+  const overlap = writing ? null : findOverlap(bio.trim(), text);
+  const swap = keepBoth ? null : overlap;
+  const next = swap ? `${swap.before}${text}${swap.after}` : [bio.trim(), text].filter(Boolean).join(' ');
   const already = !!text && bio.includes(text);
   const tooLong = next.length > LIMITS.bioMax;
 
@@ -167,9 +172,11 @@ export function SuggestSentence({
       <View testID="intro-preview" className={`p-5 ${CARD}`} accessibilityLiveRegion="polite">
         {bio.trim() || text ? (
           <Text className="text-lg leading-8 text-fg">
-            {bio.trim()}
+            {swap ? swap.before : bio.trim()}
+            {swap ? <Text className="text-muted line-through">{swap.old}</Text> : null}
             {bio.trim() && text ? ' ' : ''}
             {writing ? null : <Text className="bg-brand-50 font-semibold text-brand-600">{text}</Text>}
+            {swap?.after}
           </Text>
         ) : writing ? null : (
           <Text className="text-base leading-6 text-muted">아래에 쓴 문장이 여기에 보여요.</Text>
@@ -180,6 +187,22 @@ export function SuggestSentence({
           </View>
         ) : null}
       </View>
+
+      {overlap ? (
+        <View className="flex-row items-center gap-3">
+          <Text className="flex-1 text-sm leading-5 text-muted">
+            {keepBoth
+              ? '비슷한 문장이 소개에 두 번 들어가요.'
+              : '비슷한 문장이 이미 있어서 새 문장으로 바꿔요.'}
+          </Text>
+          <Button
+            title={keepBoth ? '바꿔 넣기' : '둘 다 남기기'}
+            variant="ghost"
+            disabled={busy}
+            onPress={() => setKeepBoth(!keepBoth)}
+          />
+        </View>
+      ) : null}
 
       {editing && !writing ? (
         <TextField
