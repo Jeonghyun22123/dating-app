@@ -1,8 +1,9 @@
 // =====================================================================
 // matchmaker-introduce
-// AI 주선자가 오늘 소개할 두 사람을 고르고 소개 카드의 글을 씁니다. 관리자만 부를 수 있습니다.
+// AI 주선자가 오늘 소개할 두 사람을 고르고 소개 카드의 글을 씁니다. 관리자와 저녁 8시 예약만 부를 수 있습니다.
 //
 // 호출 (관리자 화면에서 supabase.functions.invoke('matchmaker-introduce')), 본문 없음
+//      (저녁 8시 예약이 부를 때는 x-run-token 에 한 번만 쓸 수 있는 암호가 옵니다. DB 의 start_introduction_run)
 //   응답 { made, none, waiting }
 //     made: 만든 소개 수, none: 조건에 맞는 사람이 없던 회원 수, waiting: 아직 찾지 못한 회원이 더 있는지
 //
@@ -319,16 +320,24 @@ Deno.serve(async (req) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // 호출자 확인: 로그인 + 관리자
-  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
-  const { data: userData, error: userError } = await admin.auth.getUser(token);
-  if (userError || !userData.user) return json({ error: 'unauthorized' }, 401);
-  const { data: caller } = await admin
-    .from('profiles')
-    .select('role, is_banned')
-    .eq('id', userData.user.id)
-    .maybeSingle();
-  if (caller?.role !== 'admin' || caller.is_banned) return json({ error: 'forbidden' }, 403);
+  // 호출자 확인: 예약이 보낸 일회용 암호, 아니면 로그인한 관리자
+  let runId: string | null = null;
+  const runToken = req.headers.get('x-run-token');
+  if (runToken) {
+    const { data } = await admin.rpc('claim_introduction_run', { p_token: runToken });
+    if (!data) return json({ error: 'unauthorized' }, 401);
+    runId = data as string;
+  } else {
+    const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
+    const { data: userData, error: userError } = await admin.auth.getUser(token);
+    if (userError || !userData.user) return json({ error: 'unauthorized' }, 401);
+    const { data: caller } = await admin
+      .from('profiles')
+      .select('role, is_banned')
+      .eq('id', userData.user.id)
+      .maybeSingle();
+    if (caller?.role !== 'admin' || caller.is_banned) return json({ error: 'forbidden' }, 403);
+  }
 
   const { data: targets, error: targetsError } = await admin.rpc('introduction_targets', {
     p_limit: MAX_TARGETS + 1,
@@ -349,6 +358,8 @@ Deno.serve(async (req) => {
 
   for (const userId of userIds.slice(0, MAX_TARGETS)) {
     if (Date.now() - startedAt > TIME_BUDGET_MS) break;
+    // 도는 중에 관리자가 자동 소개를 껐으면 바로 멈춥니다.
+    if (runId && (await admin.rpc('introduction_auto_on')).data !== true) break;
     seen++;
     // 앞에서 다른 회원의 상대로 뽑힌 사람은 오늘 소개가 이미 있습니다.
     if (paired.has(userId)) continue;
@@ -403,5 +414,15 @@ Deno.serve(async (req) => {
       paired.add(userId).add(partner.id);
     }
   }
-  return json({ made, none, waiting: userIds.length > seen });
+  const waiting = userIds.length > seen;
+  if (runId) {
+    const { error } = await admin.rpc('finish_introduction_run', {
+      p_id: runId,
+      p_made: made,
+      p_none: none,
+      p_done: !waiting,
+    });
+    if (error) console.error('[matchmaker-introduce] finish failed', error.code);
+  }
+  return json({ made, none, waiting });
 });

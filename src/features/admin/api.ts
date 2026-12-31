@@ -5,6 +5,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { SELFIE_BUCKET, signPhotoPaths } from '@/features/photos/api';
+import { env } from '@/lib/env';
 import { queryClient } from '@/lib/query-client';
 import { supabase } from '@/lib/supabase';
 import type { Gender, VerificationStatus } from '@/types/db';
@@ -359,10 +360,22 @@ export type IntroductionDraft = {
 export type AdminIntroductions = {
   /** true 면 승인한 소개만 나갑니다 */
   review: boolean;
+  /** 매일 저녁 8시 자동 소개. supabase_matchmaker_5.sql 실행 전에는 없습니다 */
+  auto?: boolean;
+  last_run?: {
+    started_at: string;
+    made: number;
+    none: number;
+    /** 함수가 한 번이라도 결과를 보냈는지 */
+    answered: boolean;
+    done: boolean;
+    running: boolean;
+  } | null;
   sent: number;
   opened: number;
   matched: number;
   drafts: IntroductionDraft[];
+  sent_today?: IntroductionDraft[];
 };
 
 /** 검토할 소개와 최근 결과. DB 에 아직 기능이 없으면(SQL 실행 전) null */
@@ -375,19 +388,21 @@ export function useAdminIntroductions() {
       if (error?.code === 'PGRST202') return null;
       if (error) throw error;
       const result = data as AdminIntroductions;
+      const sentToday = result.sent_today ?? [];
       const urls = await signPhotoPaths(
-        result.drafts.flatMap((draft) => draft.people.flatMap((person) => person.photo_path ?? [])),
+        [...result.drafts, ...sentToday].flatMap((card) =>
+          card.people.flatMap((person) => person.photo_path ?? []),
+        ),
       );
-      return {
-        ...result,
-        drafts: result.drafts.map((draft) => ({
-          ...draft,
-          people: draft.people.map((person) => ({
+      const withPhotos = (cards: IntroductionDraft[]) =>
+        cards.map((card) => ({
+          ...card,
+          people: card.people.map((person) => ({
             ...person,
             photoUrl: (person.photo_path && urls.get(person.photo_path)) || null,
           })),
-        })),
-      };
+        }));
+      return { ...result, drafts: withPhotos(result.drafts), sent_today: withPhotos(sentToday) };
     },
   });
 }
@@ -412,6 +427,17 @@ export async function reviewIntroduction(id: string, approve: boolean) {
 
 export async function setIntroductionReview(on: boolean) {
   const { error } = await supabase.rpc('admin_set_introduction_review', { p_on: on });
+  if (error) throw error;
+  await refreshAdmin();
+}
+
+/** 매일 저녁 8시 자동 소개 켜고 끄기. 예약이 부를 주소로 이 앱이 쓰는 서버 주소와 공개 키를 넘깁니다. */
+export async function setIntroductionAuto(on: boolean) {
+  const { error } = await supabase.rpc('admin_set_introduction_auto', {
+    p_on: on,
+    p_url: env.supabaseUrl,
+    p_key: env.supabaseAnonKey,
+  });
   if (error) throw error;
   await refreshAdmin();
 }

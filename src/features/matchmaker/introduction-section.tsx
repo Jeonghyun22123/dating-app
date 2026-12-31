@@ -60,7 +60,9 @@ export function IntroductionSection({ userId }: { userId: string }) {
       ) : (
         <View className={`p-4 ${CARD}`}>
           <Text className="text-base leading-6 text-muted">
-            아직 도착한 소개가 없어요. 어울리는 사람을 찾으면 홈에 알려 드릴게요.
+            {data.auto
+              ? '매일 저녁 8시에 어울리는 한 사람을 찾아요. 찾으면 홈에 알려 드릴게요.'
+              : '아직 도착한 소개가 없어요. 어울리는 사람을 찾으면 홈에 알려 드릴게요.'}
           </Text>
         </View>
       )}

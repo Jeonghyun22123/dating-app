@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { AppState, Pressable, View } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
@@ -430,6 +430,14 @@ export default function DiscoverScreen() {
       }
     }, [refetchQuota, refetchToday, refetchIntroductions, userId]),
   );
+  // 앱을 켜 둔 채 나갔다 저녁에 돌아와도 8시 소개가 보이게 합니다.
+  useEffect(() => {
+    if (!userId) return;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refetchIntroductions();
+    });
+    return () => subscription.remove();
+  }, [refetchIntroductions, userId]);
   // 무료 회원이 오늘 횟수를 다 쓰면 카드 대신 안내 화면을 보여줍니다.
   const outOfSwipes = !!quota.data && !quota.data.unlimited && (quota.data.remaining ?? 0) <= 0;
   const [handled, setHandled] = useState<Handled>({});

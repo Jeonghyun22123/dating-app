@@ -23,6 +23,8 @@ export type Introductions = {
   items: Introduction[];
   /** 오늘 조건에 맞는 사람을 찾지 못했으면 true */
   none_today: boolean;
+  /** 매일 저녁 8시 자동 소개가 켜져 있으면 true (supabase_matchmaker_5.sql 실행 전에는 없음) */
+  auto?: boolean;
 };
 
 const introductionKey = (userId: string | undefined) => ['introduction', userId] as const;
