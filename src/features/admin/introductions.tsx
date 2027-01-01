@@ -119,7 +119,7 @@ function BasisBox({ basis, people }: { basis: IntroductionBasis; people: Introdu
       : null,
     basis.got
       ? null
-      : '비공개 글에서 나온 이유는 없어요. AI 사용 안내 5판 전에 만들었거나 회원이 글을 지웠어요.',
+      : '비공개 글은 고를 때 썼더라도 여기에는 기록이 없어요. AI 사용 안내 5판을 적용하기 전에 만들었거나, 나중에 회원이 글을 지우거나 AI 사용을 껐어요.',
   ].filter((line): line is string => !!line);
   return (
     <View testID="introduction-basis" className="gap-2 rounded-xl border border-line p-3">
@@ -141,7 +141,7 @@ function DraftCard({ draft, sent }: { draft: IntroductionDraft; sent?: boolean }
     <Card>
       <View className="flex-row flex-wrap items-center gap-2">
         <Badge
-          label={draft.source === 'ai' ? 'AI가 고름' : '조건으로 고름'}
+          label={draft.source === 'ai' ? 'AI가 쓴 글' : '기본 문구'}
           tone={draft.source === 'ai' ? 'green' : 'neutral'}
         />
         {purpose ? <Badge label={purpose} tone="neutral" /> : null}
