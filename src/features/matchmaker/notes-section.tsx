@@ -47,7 +47,7 @@ export function NotesSection({ userId }: { userId: string }) {
     <View className="gap-2">
       <SectionTitle>주선자에게만 하는 말</SectionTitle>
       <Text className="text-sm leading-5 text-muted">
-        다른 회원에게는 보이지 않고, 어울리는 사람을 찾을 때만 써요.
+        쓴 글은 다른 회원에게 보이지 않고, 어울리는 사람을 찾을 때 써요.
       </Text>
       <View className={`overflow-hidden ${CARD}`}>
         <NoteRow kind="about" note={data.about} />

@@ -227,10 +227,11 @@
   - 담배와 술은 서로 걸리면 소개하지 않고, 나머지는 순서에만 반영
 - **5단계 자동 소개**: 매일 저녁 8시에 한 사람에게 한 명씩, 관리자 승인 없이 보냄. 관리자는 오늘 보낸 소개를 보고 전체를 켜고 끌 수만 있음
   - 맞는 사람이 없던 날은 홈에 한 줄로 알리고, 만남 조건 화면에서 "이런 사람을 원해요"도 고칠 수 있음
+- **6단계 매칭 이유**: 소개마다 고른 이유(조건 점수, 바라는 점, AI 의 까닭, 고르지 않은 후보)를 두 사람에게 각각 보이는 화면과 나란히 관리자 화면에 표시. 회원에게는 자기가 쓴 글 중 상대가 찾던 점을 보여줌
 - [ ] 나중에: 오래 접속하지 않은 회원은 소개에서 빼기 (푸시 알림과 함께)
 - [ ] 나중에: 소개를 넘긴 이유 받기, 좋아요·넘기기로 취향 배우기, 인상·스타일
 - [ ] 출시 전: AI 업체로의 국외 이전 안내와 동의 문구 전문가 검토, 본인인증(Phase 9)
-- (`supabase_matchmaker_1.sql`, `supabase_matchmaker_1_terms.sql`, `supabase_matchmaker_2.sql`, `supabase_matchmaker_2_notice.sql`, `supabase_matchmaker_3.sql`, `supabase_matchmaker_3_notice.sql`, `supabase_matchmaker_4.sql`, `supabase_matchmaker_4_notice.sql`, `supabase_matchmaker_5.sql`, Edge Function `matchmaker-introduce` 신규, `matchmaker-write` 신규 · `update-profile-embedding` 재배포)
+- (`supabase_matchmaker_1.sql`, `supabase_matchmaker_1_terms.sql`, `supabase_matchmaker_2.sql`, `supabase_matchmaker_2_notice.sql`, `supabase_matchmaker_3.sql`, `supabase_matchmaker_3_notice.sql`, `supabase_matchmaker_4.sql`, `supabase_matchmaker_4_notice.sql`, `supabase_matchmaker_5.sql`, `supabase_matchmaker_6.sql`, `supabase_matchmaker_6_notice.sql`, Edge Function `matchmaker-introduce` 신규, `matchmaker-write` 신규 · `update-profile-embedding` 재배포)
 
 ---
 
@@ -267,6 +268,8 @@
 | 25 | `supabase_matchmaker_4.sql` | AI 주선자 4단계 (실행 후 `matchmaker-write`·`matchmaker-introduce` 함수 다시 배포) |
 | 26 | `supabase_matchmaker_4_notice.sql` | AI 사용 안내문 새 버전 (**새 앱 배포 뒤에** 실행, 22·24번을 건너뛰고 이것만 실행해도 됨) |
 | 27 | `supabase_matchmaker_5.sql` | AI 주선자 5단계 (실행 후 `matchmaker-introduce` 함수 다시 배포, 관리자 화면에서 켜기) |
+| 28 | `supabase_matchmaker_6.sql` | AI 주선자 6단계 (실행 후 `matchmaker-introduce` 함수 다시 배포) |
+| 29 | `supabase_matchmaker_6_notice.sql` | AI 사용 안내문 새 버전 (**새 앱 배포 뒤에** 실행) |
 | 개발용 | `supabase_seed_test_users.sql`, `supabase_seed_reset.sql`, `supabase_seed_members.sql` | 가짜 프로필 생성 · 초기화 · 소개 시험용 회원 25명 (실서비스에서 실행 금지) |
 
 Edge Function: `moderate-photo`, `update-profile-embedding`, `admin-review-selfie`, `delete-account`, `send-chat-image`, `matchmaker-write` 를 배포해야 합니다.

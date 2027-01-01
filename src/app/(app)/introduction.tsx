@@ -160,6 +160,13 @@ function IntroductionCard({ userId, item, back }: { userId: string; item: Introd
             </View>
           ))}
         </View>
+        {item.my_points?.length ? (
+          <View className="gap-1.5">
+            <Text className="text-sm text-muted">내가 쓴 글 중 {person.nickname}님이 찾던 점</Text>
+            <Text className="text-base font-semibold leading-6 text-fg">{item.my_points.join(', ')}</Text>
+            <Text className="text-sm leading-5 text-muted">상대에게는 보이지 않아요.</Text>
+          </View>
+        ) : null}
         <View className="gap-1.5">
           <Text className="text-sm text-muted">다른 점</Text>
           <Text className="text-base leading-6 text-fg">{item.difference}</Text>

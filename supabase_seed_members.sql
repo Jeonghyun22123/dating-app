@@ -186,7 +186,7 @@ insert into profile_photos (user_id, storage_path, position, moderation_status)
 select id, format('seed/%s.jpg', id), 0, 'approved' from pool;
 
 insert into user_consents (user_id, kind, version, agreed)
-select id, 'ai_matchmaker', '4', true from pool;
+select id, 'ai_matchmaker', matchmaker_setting('notice_version', '1'), true from pool;
 
 insert into matchmaker_notes (user_id, kind, body, facts)
 select id, 'about', about, about_facts::jsonb from pool

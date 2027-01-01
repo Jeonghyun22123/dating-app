@@ -23,17 +23,23 @@ import {
 import { AnalyticsEvent, track } from '@/lib/analytics';
 import { useAuthStore } from '@/stores/auth-store';
 
-const COPY: Record<NoteKind, { title: string; subtitle: string; placeholder: string; tip: string }> = {
+const COPY: Record<
+  NoteKind,
+  { title: string; subtitle: string; placeholder: string; notice: string; tip: string }
+> = {
   about: {
     title: '나는 이런 사람이에요',
     subtitle: '상대방에게 어필하고 싶은 나의 스펙을 써주세요.',
     placeholder: '예: 키는 178이고 대기업에 다녀요. 담배는 안 피우고 술은 가끔 한 잔 해요.',
+    notice: '이 내용은 다른 회원 누구도 볼 수 없고, 매칭용으로만 사용됩니다.',
     tip: '이름, 연락처, 회사 이름, 재산은 적지 마세요. 키나 학력처럼 분명한 내용만 매칭에 써요.',
   },
   want: {
     title: '이런 사람을 원해요',
     subtitle: '만나고 싶은 사람을 편하게 말해 주세요.',
     placeholder: '예: 다정하게 말하고 산책을 좋아하는 사람. 키는 175 이상, 담배는 안 피웠으면 좋겠어요.',
+    notice:
+      '쓴 글은 다른 회원이 볼 수 없어요. 다만 소개받은 상대와 맞은 점(키, 직장, 학력, 담배, 술)은 그 상대에게 "찾던 점"으로 보여요.',
     tip: '담배를 싫어하거나 술을 많이 마시는 사람이 싫다고 쓰면 그런 분은 빼고 소개해요. 나머지는 참고해서 골라요.',
   },
 };
@@ -203,9 +209,7 @@ function NoteForm({
 
       <View className="gap-2">
         {/* 글이 AI 업체에는 전달되므로 "아무도"가 아니라 "다른 회원 누구도"라고 적습니다 */}
-        <Text className="text-sm font-semibold leading-5 text-brand-600">
-          이 내용은 다른 회원 누구도 볼 수 없고, 매칭용으로만 사용됩니다.
-        </Text>
+        <Text className="text-sm font-semibold leading-5 text-brand-600">{copy.notice}</Text>
         <TextField
           accessibilityLabel={copy.title}
           value={text}

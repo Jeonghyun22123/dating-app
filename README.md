@@ -260,7 +260,7 @@ npx supabase functions deploy matchmaker-write matchmaker-introduce --use-api
 3. 새 앱을 배포한 **뒤에** [`supabase_matchmaker_4_notice.sql`](./supabase_matchmaker_4_notice.sql) 실행. 이때부터 내 주선자에 두 칸이 보입니다.
 
 - 글과 AI 가 뽑은 내용은 `matchmaker_notes` 에 있고 본인만 앱에서 읽습니다. 소개 카드를 쓰는 AI 에는 넘기지 않습니다.
-- 담배와 술은 서로 걸리면 소개하지 않고, 나머지는 순서를 정할 때만 씁니다. 점수는 SQL 의 `note_fit` 에서 바꿉니다.
+- 담배와 술은 서로 걸리면 소개하지 않고, 나머지는 순서를 정할 때만 씁니다.
 - `supabase_matchmaker_3.sql` 을 다시 실행했다면 이 파일도 다시 실행하세요.
 
 ### AI 주선자 5단계 (매일 저녁 8시 자동 소개)
@@ -278,6 +278,21 @@ npx supabase functions deploy matchmaker-introduce --use-api
 - 받은 소개에 아직 답하지 않은 회원은 답하거나 3일이 지날 때까지 새 소개를 받지 않습니다.
 - 결과는 관리자 화면과 `introduction_runs` 표에 있습니다. 예약 자체의 오류는 Supabase 대시보드 > Integrations > Cron 에서 봅니다.
 - `supabase_matchmaker_3.sql` 을 다시 실행했다면 4번과 이 파일도 다시 실행하세요.
+
+### AI 주선자 6단계 (매칭 이유 기록, 상대가 찾던 점)
+
+1. SQL Editor 에 [`supabase_matchmaker_6.sql`](./supabase_matchmaker_6.sql) 전체를 붙여넣고 실행
+2. 함수 다시 배포 (SQL 을 먼저 실행하지 않으면 소개가 만들어지지 않습니다)
+
+```bash
+npx supabase functions deploy matchmaker-introduce --use-api
+```
+
+3. 새 앱을 배포한 **뒤에** [`supabase_matchmaker_6_notice.sql`](./supabase_matchmaker_6_notice.sql) 실행. 회원이 다시 동의한 뒤부터 비공개 글에서 나온 이유도 기록합니다.
+
+- 이유는 `introductions.basis` 에 있습니다. 회원은 자기가 쓴 것 중 상대가 찾던 점(연봉 제외)만, 관리자는 관리자 > 소개에서 전부 봅니다. 30일이 지난 것은 새 소개를 만들 때 지웁니다.
+- 점수는 이제 `note_fit_items` 에서 바꿉니다.
+- `supabase_matchmaker_3.sql`, `4`, `5` 를 다시 실행했다면 이 파일도 다시 실행하세요.
 
 ## 구조
 
@@ -345,6 +360,7 @@ supabase_matchmaker_2.sql     AI 주선자 2단계 (오늘의 질문 · 답변 �
 supabase_matchmaker_3.sql     AI 주선자 3단계 (하루 한 명 소개 · 수락과 거절 · 관리자 검토)
 supabase_matchmaker_4.sql     AI 주선자 4단계 (주선자에게만 하는 말 · 바라는 점을 반영한 소개)
 supabase_matchmaker_5.sql     AI 주선자 5단계 (매일 저녁 8시 자동 소개)
+supabase_matchmaker_6.sql     AI 주선자 6단계 (매칭 이유 기록 · 상대가 찾던 점)
 supabase_matchmaker_1_terms.sql  개인정보 안내 새 버전 (앱 배포 뒤에 실행)
 supabase_seed_test_users.sql  개발용 가짜 프로필
 supabase_seed_reset.sql       개발용: 가짜 프로필 테스트 기록 초기화

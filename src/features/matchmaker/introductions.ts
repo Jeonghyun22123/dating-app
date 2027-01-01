@@ -16,6 +16,8 @@ export type Introduction = {
   reasons: string[];
   difference: string;
   question: string;
+  /** 내가 주선자에게 쓴 글 중 상대가 찾던 점. 나에게만 옵니다 (supabase_matchmaker_6.sql 실행 전에는 없음) */
+  my_points?: string[];
   person: Omit<MemberProfile, 'match_id'> & { distance_km: number };
 };
 

@@ -10,6 +10,7 @@ import {
   formatDateTime,
   GENDER_LABEL,
   type AdminIntroductions,
+  type IntroductionBasis,
   type IntroductionDraft,
   type IntroductionPerson,
   type IntroductionRun,
@@ -45,6 +46,93 @@ function PersonColumn({ person }: { person: IntroductionPerson }) {
   );
 }
 
+/** 한 회원의 소개 화면에 나오는 글 그대로. 순서와 제목도 app/(app)/introduction.tsx 와 맞춥니다. */
+function MemberView({
+  draft,
+  me,
+  other,
+}: {
+  draft: IntroductionDraft;
+  me: IntroductionPerson;
+  other: IntroductionPerson;
+}) {
+  const points = draft.points?.[me.id] ?? [];
+  const parts = [
+    { title: '잘 맞는 이유', lines: draft.reasons },
+    ...(points.length
+      ? [{ title: `내가 쓴 글 중 ${other.nickname}님이 찾던 점`, lines: [points.join(', ')] }]
+      : []),
+    { title: '다른 점', lines: [draft.difference] },
+    { title: '첫 대화는 이렇게 시작해 보세요', lines: [draft.question] },
+  ];
+  return (
+    <View testID="introduction-member-view" className="gap-2 rounded-xl bg-field p-3">
+      <Text className="text-sm font-semibold text-brand-600">{me.nickname}님에게 보이는 화면</Text>
+      <Text className="text-base font-semibold text-fg">{other.nickname}님을 소개할게요</Text>
+      {parts.map((part) => (
+        <View key={part.title} className="gap-0.5">
+          <Text className="text-xs text-muted">{part.title}</Text>
+          {part.lines.map((line) => (
+            <Text key={line} className="text-sm leading-5 text-fg">
+              {line}
+            </Text>
+          ))}
+        </View>
+      ))}
+      <Text className="text-xs text-muted">이 아래에 {other.nickname}님의 프로필이 나와요.</Text>
+    </View>
+  );
+}
+
+function howText({ how, total = 0, rank }: IntroductionBasis) {
+  if (how === 'only') return '소개할 수 있는 사람이 이 한 명뿐이었어요.';
+  if (how === 'ai') return `후보 ${total}명 중에서 AI가 골랐어요. 조건 순서로는 ${rank}번째였어요.`;
+  if (how === 'order') return `후보 ${total}명 중에서 AI 없이 조건 순서 ${rank}번째를 골랐어요.`;
+  return null;
+}
+
+/** 왜 이 두 사람인지. 매칭을 개선할 때 보는 관리자 전용 칸입니다. */
+function BasisBox({ basis, people }: { basis: IntroductionBasis; people: IntroductionPerson[] }) {
+  const lines = [
+    howText(basis),
+    basis.distance_km ? `거리: 약 ${basis.distance_km}km` : null,
+    `겹치는 취미: ${basis.shared?.length ? basis.shared.join(', ') : '없음'}`,
+    basis.similarity !== undefined ? `성향이 비슷한 정도: ${basis.similarity} (1에 가까울수록 비슷)` : null,
+    ...people.flatMap((person, i) => {
+      const other = people[1 - i];
+      const got = basis.got?.[other?.id ?? ''];
+      const wishes = basis.wishes?.[person.id];
+      return [
+        got && other
+          ? `${person.nickname}님이 찾던 조건과 ${other.nickname}님: ${
+              got.length
+                ? `${got.map((g) => `${g.label} ${g.points > 0 ? '+' : ''}${g.points}`).join(', ')} (합계 ${got.reduce((sum, g) => sum + g.points, 0)}점)`
+                : '맞춰 볼 조건이 없었어요'
+            }`
+          : null,
+        wishes?.length ? `${person.nickname}님이 바라는 점: ${wishes.join(', ')}` : null,
+      ];
+    }),
+    basis.why ? `AI가 고른 까닭: ${basis.why}` : null,
+    basis.others?.length
+      ? `고르지 않은 후보: ${basis.others.map((o) => `${o.nickname}(${o.fit}점)`).join(', ')}`
+      : null,
+    basis.got
+      ? null
+      : '비공개 글에서 나온 이유는 없어요. AI 사용 안내 5판 전에 만들었거나 회원이 글을 지웠어요.',
+  ].filter((line): line is string => !!line);
+  return (
+    <View testID="introduction-basis" className="gap-2 rounded-xl border border-line p-3">
+      <Text className="text-sm font-semibold text-fg">관리자에게만 보이는 매칭 이유</Text>
+      {lines.map((line) => (
+        <Text key={line} className="text-sm leading-5 text-fg">
+          {line}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
 /** 소개 한 장. sent 면 이미 보낸 소개라 버튼이 없습니다. */
 function DraftCard({ draft, sent }: { draft: IntroductionDraft; sent?: boolean }) {
   const { error, run } = useActionError();
@@ -64,15 +152,15 @@ function DraftCard({ draft, sent }: { draft: IntroductionDraft; sent?: boolean }
           <PersonColumn key={person.id} person={person} />
         ))}
       </View>
-      <View className="gap-2 rounded-xl bg-field p-3">
-        {draft.reasons.map((reason, i) => (
-          <Text key={reason} className="text-sm leading-5 text-fg">
-            이유 {i + 1}: {reason}
-          </Text>
-        ))}
-        <Text className="text-sm leading-5 text-fg">다른 점: {draft.difference}</Text>
-        <Text className="text-sm leading-5 text-fg">첫 질문: {draft.question}</Text>
-      </View>
+      {draft.people.map((person, i) => {
+        const other = draft.people[1 - i];
+        return other ? <MemberView key={person.id} draft={draft} me={person} other={other} /> : null;
+      })}
+      {draft.basis ? (
+        <BasisBox basis={draft.basis} people={draft.people} />
+      ) : (
+        <Text className="text-sm leading-5 text-muted">매칭 이유 기록이 없는 소개예요.</Text>
+      )}
       {error ? <Text className="text-sm text-danger">{error}</Text> : null}
       {sent ? null : (
         <View className="flex-row justify-end gap-2">
@@ -155,7 +243,7 @@ function runText(result: IntroductionRun) {
     .join(' ');
 }
 
-/** 관리자 > 소개: 자동 소개를 켜고 끄고, 오늘 나간 소개를 봅니다. 직접 만들어 검토할 수도 있습니다. */
+/** 관리자 > 소개: 자동 소개를 켜고 끄고, 최근에 나간 소개와 그 이유를 봅니다. 직접 만들어 검토할 수도 있습니다. */
 export function Introductions() {
   const query = useAdminIntroductions();
   const { error, run } = useActionError();
@@ -172,7 +260,7 @@ export function Introductions() {
       />
     );
   }
-  const { review, auto, last_run, drafts, sent_today = [], sent, opened, matched } = query.data;
+  const { review, auto, last_run, drafts, sent_recent = [], sent, opened, matched } = query.data;
 
   return (
     <View className="gap-3">
@@ -231,10 +319,10 @@ export function Introductions() {
         drafts.map((draft) => <DraftCard key={draft.id} draft={draft} />)
       )}
 
-      {sent_today.length > 0 ? (
+      {sent_recent.length > 0 ? (
         <>
-          <Text className="pt-3 text-base font-semibold text-fg">오늘 보낸 소개</Text>
-          {sent_today.map((draft) => (
+          <Text className="pt-3 text-base font-semibold text-fg">최근 7일 동안 보낸 소개</Text>
+          {sent_recent.map((draft) => (
             <DraftCard key={draft.id} draft={draft} sent />
           ))}
         </>

@@ -347,6 +347,24 @@ export type IntroductionPerson = {
   photoUrl: string | null;
 };
 
+/** 왜 이 두 사람을 소개했는지. 30일 뒤 지워지고, 비공개 글에서 나온 부분은 안내문 5판 동의 뒤부터 있습니다 */
+export type IntroductionBasis = {
+  distance_km?: number;
+  shared?: string[];
+  /** 성향 분석값이 비슷한 정도 (1에 가까울수록 비슷) */
+  similarity?: number;
+  /** ai: AI가 고름, order: AI 없이 순서대로, only: 후보가 한 명 */
+  how?: 'ai' | 'order' | 'only';
+  total?: number;
+  rank?: number;
+  why?: string;
+  /** 회원 id → 그 회원의 항목을 상대가 찾던 것과 맞춰 본 점수 */
+  got?: Record<string, { item: string; label: string; points: number }[]>;
+  /** 회원 id → 그 회원이 바라는 점 */
+  wishes?: Record<string, string[]>;
+  others?: { nickname: string; fit: number }[];
+};
+
 export type IntroductionDraft = {
   id: string;
   created_at: string;
@@ -354,6 +372,9 @@ export type IntroductionDraft = {
   reasons: string[];
   difference: string;
   question: string;
+  /** 회원 id → 그 회원 화면에 나오는 "상대가 찾던 점" */
+  points?: Record<string, string[]>;
+  basis?: IntroductionBasis | null;
   people: IntroductionPerson[];
 };
 
@@ -375,6 +396,8 @@ export type AdminIntroductions = {
   opened: number;
   matched: number;
   drafts: IntroductionDraft[];
+  /** 최근 7일. supabase_matchmaker_6.sql 실행 전에는 오늘 것만 sent_today 로 옵니다 */
+  sent_recent?: IntroductionDraft[];
   sent_today?: IntroductionDraft[];
 };
 
@@ -388,9 +411,9 @@ export function useAdminIntroductions() {
       if (error?.code === 'PGRST202') return null;
       if (error) throw error;
       const result = data as AdminIntroductions;
-      const sentToday = result.sent_today ?? [];
+      const sent = result.sent_recent ?? result.sent_today ?? [];
       const urls = await signPhotoPaths(
-        [...result.drafts, ...sentToday].flatMap((card) =>
+        [...result.drafts, ...sent].flatMap((card) =>
           card.people.flatMap((person) => person.photo_path ?? []),
         ),
       );
@@ -402,7 +425,7 @@ export function useAdminIntroductions() {
             photoUrl: (person.photo_path && urls.get(person.photo_path)) || null,
           })),
         }));
-      return { ...result, drafts: withPhotos(result.drafts), sent_today: withPhotos(sentToday) };
+      return { ...result, drafts: withPhotos(result.drafts), sent_recent: withPhotos(sent) };
     },
   });
 }
