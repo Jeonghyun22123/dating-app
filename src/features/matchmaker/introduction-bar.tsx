@@ -5,18 +5,22 @@ import { Pressable, View } from 'react-native';
 import { Avatar } from '@/components/ui/avatar';
 import { CARD } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { IconButton } from '@/components/ui/top-bar';
 import { useMatches } from '@/features/chat/api';
 import { type Introduction, useIntroductions } from '@/features/matchmaker/introductions';
 import { TodayBar } from '@/features/matchmaker/today-bar';
+import { todayKey, useNoneNoticeStore } from '@/stores/none-notice-store';
 import { useThemeColors } from '@/theme/theme-view';
 
 /**
  * 홈의 소개 카드 아래 한 줄. 자리가 하나뿐이라 급한 것부터 보여줍니다.
- *   아직 답하지 않은 소개 → 소개로 열렸지만 아무도 말하지 않은 대화 → 오늘의 질문
+ *   아직 답하지 않은 소개 → 소개로 열렸지만 아무도 말하지 않은 대화
+ *   → 오늘은 맞는 사람이 없었다는 안내 (확인할 때까지) → 오늘의 질문
  */
 export function HomeBar({ userId }: { userId: string }) {
   const { data } = useIntroductions(userId);
   const { data: matches } = useMatches();
+  const seenDay = useNoneNoticeStore((s) => s.seenDay);
   const items = data?.items ?? [];
   const fresh = items.find((item) => !item.accepted && !item.match_id);
   const silent = items.find((item) =>
@@ -24,7 +28,37 @@ export function HomeBar({ userId }: { userId: string }) {
   );
   if (fresh) return <IntroductionRow item={fresh} />;
   if (silent) return <IntroductionRow item={silent} />;
+  if (data?.auto && data.none_today && seenDay !== todayKey()) return <NoneTodayRow />;
   return <TodayBar userId={userId} />;
+}
+
+/** 저녁 8시에 맞는 사람을 찾지 못한 날의 안내. 누르거나 닫으면 그날은 다시 나오지 않습니다. */
+function NoneTodayRow() {
+  const router = useRouter();
+  const colors = useThemeColors();
+  const markSeen = useNoneNoticeStore((s) => s.markSeen);
+  return (
+    <View className={`mt-2 flex-row items-center pr-1 ${CARD}`}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => {
+          markSeen(todayKey());
+          router.push('/matchmaker');
+        }}
+        className="min-h-14 flex-1 justify-center rounded-2xl py-2 pl-4 active:opacity-70">
+        <Text className="text-xs text-muted">오늘의 소개</Text>
+        <Text className="text-base font-semibold text-fg">오늘은 맞는 사람을 찾지 못했어요</Text>
+        <Text className="text-sm text-muted">내일 저녁 8시에 다시 찾아볼게요.</Text>
+      </Pressable>
+      <IconButton
+        icon="close"
+        size={20}
+        color={colors.muted}
+        label="안내 닫기"
+        onPress={() => markSeen(todayKey())}
+      />
+    </View>
+  );
 }
 
 function IntroductionRow({ item }: { item: Introduction }) {

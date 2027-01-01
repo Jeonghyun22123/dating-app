@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { ErrorText, Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
+import { WantNoteField } from '@/features/matchmaker/notes-section';
 import type { Profile } from '@/types/db';
 
 import { preferencesFromProfile, savePreferences } from './api';
@@ -74,6 +75,8 @@ export function PreferencesScreen({ profile, title, subtitle, saveLabel, onSaved
         </>
       }>
       <PreferencesForm value={prefs} onChange={setPrefs} />
+      {/* 기존 가입자가 처음 입력할 때(뒤로 가기 없음)는 다른 화면으로 나갈 수 없어 보여주지 않습니다 */}
+      {onBack ? <WantNoteField userId={profile.id} /> : null}
 
       <Dialog visible={confirmLeave} onClose={() => setConfirmLeave(false)} title="저장하지 않고 나갈까요?">
         <Text className="text-base leading-6 text-muted">
