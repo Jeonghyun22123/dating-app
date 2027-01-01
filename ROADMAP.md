@@ -267,7 +267,7 @@
 | 25 | `supabase_matchmaker_4.sql` | AI 주선자 4단계 (실행 후 `matchmaker-write`·`matchmaker-introduce` 함수 다시 배포) |
 | 26 | `supabase_matchmaker_4_notice.sql` | AI 사용 안내문 새 버전 (**새 앱 배포 뒤에** 실행, 22·24번을 건너뛰고 이것만 실행해도 됨) |
 | 27 | `supabase_matchmaker_5.sql` | AI 주선자 5단계 (실행 후 `matchmaker-introduce` 함수 다시 배포, 관리자 화면에서 켜기) |
-| 개발용 | `supabase_seed_test_users.sql`, `supabase_seed_reset.sql` | 가짜 프로필 생성 · 초기화 (실서비스에서 실행 금지) |
+| 개발용 | `supabase_seed_test_users.sql`, `supabase_seed_reset.sql`, `supabase_seed_members.sql` | 가짜 프로필 생성 · 초기화 · 소개 시험용 회원 25명 (실서비스에서 실행 금지) |
 
 Edge Function: `moderate-photo`, `update-profile-embedding`, `admin-review-selfie`, `delete-account`, `send-chat-image`, `matchmaker-write` 를 배포해야 합니다.
 

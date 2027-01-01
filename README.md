@@ -348,6 +348,7 @@ supabase_matchmaker_5.sql     AI 주선자 5단계 (매일 저녁 8시 자동 �
 supabase_matchmaker_1_terms.sql  개인정보 안내 새 버전 (앱 배포 뒤에 실행)
 supabase_seed_test_users.sql  개발용 가짜 프로필
 supabase_seed_reset.sql       개발용: 가짜 프로필 테스트 기록 초기화
+supabase_seed_members.sql     개발용: 소개 시험용 가짜 회원 25명 (예상 결과는 파일 위쪽)
 scripts/seed-photos.mjs       개발용: 가짜 프로필에 사진 넣기
 ```
 
